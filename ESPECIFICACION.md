@@ -34,6 +34,6 @@ Referencia de comportamiento (manual público del Modular V 3.0 que envió Mitzo
 - Orden fijo: banco de 14 filtros (80 a 5600 Hz y extremo agudo; nivel y ancho), coro (3 tipos) o fase (6/12 etapas), eco estéreo con cruces y sync.
 - Cada efecto puede aplicarse a la salida 1, la 2 o ambas.
 
-## Estado (0.9)
-Hecho: todo lo anterior salvo lo de abajo. Los efectos no tienen agujeros: cada uno se aplica a la salida 1, la 2 o ambas.
-Pendiente: pendiente intermedia en la envolvente de salida, sincronía suave, enlace entre canales, repetir/saltar paso, glissando.
+## Estado (0.95)
+Hecho: todo lo anterior. Cada filtro tiene 3 modulaciones y cada grupo 3 notas; el teclado es fuente de cables (nota, fuerza, golpe, rueda, presión) y tambien el audio externo; repetir y saltar pasos; tramo extra en las salidas; sincronia suave y dura; deslizar por semitonos; 8, 16 o 32 voces.
+Diferente a la referencia: seguimiento de teclado con umbral y pivote (aqui se hace con cables), 64 voces, enlace entre canales (aqui se hace con un cable de suma a canal), asignar controladores dentro del plugin (lo hace el DAW).

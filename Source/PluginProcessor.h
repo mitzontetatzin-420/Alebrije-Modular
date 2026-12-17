@@ -19,6 +19,6 @@ public:
   juce::String nombre() const { const juce::ScopedLock l(cs); return juce::String::fromUTF8(act.nombre.c_str()); }
   ParamAle& par(int i) { return *ps[(size_t)i]; } ale::Motor motor; std::atomic<float> zoom{.75f}; std::atomic<int> version{0}; juce::MidiKeyboardState teclado;
 private:
-  void aplica(); std::vector<ParamAle*> ps; ale::Parche act; std::vector<ale::Parche> atras; juce::CriticalSection cs, csPlan;
+  void aplica(); std::vector<float> entrada; std::vector<ParamAle*> ps; ale::Parche act; std::vector<ale::Parche> atras; juce::CriticalSection cs, csPlan;
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AleProcessor)
 };

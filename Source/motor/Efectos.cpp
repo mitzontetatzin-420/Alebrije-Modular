@@ -6,16 +6,22 @@ namespace ale {
 static inline float lim(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
 static inline float th(float x) { x = lim(x, -3, 3); float q = x * x; return x * (27 + q) / (27 + 9 * q); }
 static constexpr float PI = 3.14159265f;
+// Arma el recorrido de una linea: cada paso se repite lo que diga y luego sigue o salta
+void Motor::camino(int l, int L) {
+  Camino& C = cam[l]; bool igual = C.copia[48] == (float)L; for (int i = 0; i < 48; ++i) { float a = v[(size_t)(pV + l * 48 + i)].load(std::memory_order_relaxed); if (C.copia[i] != a) { C.copia[i] = a; igual = false; } } if (igual) return; C.copia[48] = (float)L;
+  int visto[24]; for (int& x : visto) x = -1; int i = 0; C.n = 0; while (visto[i] < 0) { visto[i] = C.n; int r = 1 + (int)(C.copia[i * 2] * 7 + .5f), s = (int)(C.copia[i * 2 + 1] * 24 + .5f); for (int k = 0; k < r && C.n < 192; ++k) C.i[(size_t)C.n++] = (uint8_t)i; i = s && s <= L ? s - 1 : (i + 1) % L; } C.vuelve = visto[i];
+}
 void Motor::secuencia() {
   static const double LP[6] = {1, .5, 1.0 / 3, .25, 1.0 / 6, .125}; const int p = pSec; double bpm = bpmH > 0 ? bpmH : r1[p + 2]; bpmUI.store((float)bpm, std::memory_order_relaxed);
   bool on = r1[p] > .5f; if (!on) { if (secAntes) for (int l = 0; l < 4; ++l) { pasoUI[(size_t)l] = -1; for (int k = 0; k < N; ++k) sb[l * 2 + 1][k] = 0; } secAntes = false; return; }
   double lp = LP[(int)r1[p + 1]]; if (nuevaPos) { posS = ppqH / lp; nuevaPos = false; } if (!secAntes && !anda) posS = 0; secAntes = true;
   double inc = bpm / 60 / fs / lp; float sw = r1[p + 3], gp = r1[p + 4]; float ks[4]; for (int l = 0; l < 4; ++l) { float s = r1[p + 5 + l * 27 + 2]; ks[l] = s > .0015f ? 1 - std::exp(-ifs * 4 / s) : 1; }
+  for (int l = 0; l < 4; ++l) { static const int LA[4] = {8, 12, 16, 24}; camino(l, LA[(int)r1[p + 5 + l * 27]]); }
   for (int k = 0; k < N; ++k) {
     double q = posS + inc * k; long n = (long)std::floor(q); float f = (float)(q - (double)n); if (n < 0) { n = 0; f = 0; }
     if (n & 1) { if (f < sw) { --n; f = (1 + f) / (1 + sw); } else f = (f - sw) / (1 - sw); } else f = f / (1 + sw);
     for (int l = 0; l < 4; ++l) {
-      static const int LA[4] = {8, 12, 16, 24}; const int b = p + 5 + l * 27; int L = LA[(int)r1[b]], r = (int)r1[b + 1], i; if (r == 0) i = (int)(n % L); else if (r == 1) i = L - 1 - (int)(n % L); else if (r == 2) { int c = (int)(n % (2 * L - 2)); i = c < L ? c : 2 * L - 2 - c; } else { uint32_t h = (uint32_t)n * 2654435761u + (uint32_t)l * 40503u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; i = (int)(h % (uint32_t)L); }
+      const int b = p + 5 + l * 27; const Camino& C = cam[l]; int L = C.n, r = (int)r1[b + 1], i; if (r == 0) i = n < L ? (int)n : C.vuelve + (int)((n - C.vuelve) % (L - C.vuelve)); else if (r == 1) i = L - 1 - (int)(n % L); else if (r == 2) { int m = std::max(1, 2 * L - 2), c = (int)(n % m); i = c < L ? c : 2 * L - 2 - c; } else { uint32_t h = (uint32_t)n * 2654435761u + (uint32_t)l * 40503u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; i = (int)(h % (uint32_t)L); } i = C.i[(size_t)i];
       float x = v[(size_t)(b + 3 + i)].load(std::memory_order_relaxed) * 25; int s = (int)std::ceil(x - .001f) - 1; if (s >= 0) smeta[l] = (float)s / 48; snota[l] += (smeta[l] - snota[l]) * ks[l]; sb[l * 2][k] = snota[l]; sb[l * 2 + 1][k] = s >= 0 && f < gp ? 1.f : 0.f; if (k == 0) pasoUI[(size_t)l].store(i, std::memory_order_relaxed);
     }
   }

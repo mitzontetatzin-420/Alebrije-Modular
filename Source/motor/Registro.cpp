@@ -43,13 +43,13 @@ static Registro arma() {
     std::string G = std::to_string(g + 1), q = "grupo" + G, n = "Osciladores " + std::to_string(g * 3 + 1) + " a " + std::to_string(g * 3 + 3);
     int gp = P(q + ".afinar", n + " afinar", 0, -12, 12, Esc::Lin, "semitonos"); P(q + ".ancho", n + " ancho", .5f, .03f, .97f, Esc::Lin, "%");
     P(q + ".sigue", n + " sigue", 0, 0, 0, Esc::Op, "", {"El teclado", "Nota fija", "Lento"});
-    int en = E(q + ".nota", n + " nota", 1), ea = E(q + ".ancho", n + " ancho", .5f);
+    int en = E(q + ".nota", n + " nota", 1), ea = E(q + ".ancho", n + " ancho", .5f), en2 = E(q + ".nota2", n + " nota 2", .25f), en3 = E(q + ".nota3", n + " nota 3", .25f);
     for (int j = 0; j < 3; ++j) {
       int k = g * 3 + j + 1; std::string o = "osc" + std::to_string(k), m = "Oscilador " + std::to_string(k);
       int op = P(o + ".tono", m + " tono", 0, -12, 12, Esc::Lin, "semitonos"); P(o + ".fino", m + " fino", 0, -1, 1, Esc::Lin, "semitonos"); P(o + ".pie", m + " octava", 2, 0, 0, Esc::Op, "", {"32'", "16'", "8'", "4'", "2'"});
       int em = E(o + ".mod", m + " modulación", .2f); int s0 = S(o + ".sierra", m + " sierra"); S(o + ".tri", m + " triángulo"); S(o + ".cuad", m + " cuadrada"); S(o + ".seno", m + " seno");
-      if (j) P(o + ".sync", m + " sincronía con el " + std::to_string(g * 3 + 1), 0, 0, 0, Esc::Op, "", {"Libre", "Sincronizado"});
-      R.nodos.push_back({Tipo::Osc, k - 1, op, gp, {em, en, ea}, s0, 4});
+      if (j) P(o + ".sync", m + " sincronía con el " + std::to_string(g * 3 + 1), 0, 0, 0, Esc::Op, "", {"Libre", "Suave", "Dura"});
+      R.nodos.push_back({Tipo::Osc, k - 1, op, gp, {em, en, ea, en2, en3}, s0, 4});
     }
   }
   for (int m = 0; m < 4; ++m) {
@@ -71,10 +71,10 @@ static Registro arma() {
     std::string k = std::to_string(i + 1), q = "filtro" + k, n = "Filtro " + k;
     int b = P(q + ".corte", n + " corte", 1200, 20, 18000, Esc::Exp, "Hz"); P(q + ".res", n + " resonancia", .15f, 0, 1, Esc::Lin, "%"); P(q + ".cant", n + " modulación", 0, -1, 1, Esc::Lin, "%"); P(q + ".tipo", n + " tipo", 0, 0, 0, Esc::Op, "", {"Graves 24", "Agudos 24", "Banda 24", "Multi 12"});
     P(q + ".sigue", n + " sigue al teclado", .3f, 0, 1, Esc::Lin, "%"); P(q + ".sat", n + " saturación", .25f, 0, 1, Esc::Lin, "%"); P(q + ".multi", n + " multi", 0, 0, 0, Esc::Op, "", {"Graves", "Banda", "Muesca", "Agudos"});
-    int a = E(q + ".ent", n + " audio", 1), m = E(q + ".mod", n + " modulación", 1); R.nodos.push_back({Tipo::Filtro, i, b, -1, {a, m}, S(q, n), 1});
+    int a = E(q + ".ent", n + " audio", 1), m = E(q + ".mod", n + " modulación", 1), m2 = E(q + ".mod2", n + " modulación 2", .25f), m3 = E(q + ".mod3", n + " modulación 3", .25f); R.nodos.push_back({Tipo::Filtro, i, b, -1, {a, m, m2, m3}, S(q, n), 1});
   }
   for (int i = 0; i < 2; ++i) {
-    std::string k = std::to_string(i + 1), q = "salida" + k, n = "Salida " + k; int b = P(q + ".vol", n + " volumen", .316f, 0, 1, Esc::Lin, "%"); adsr(q, n, .004f, .5f, .8f, .25f); P(q + ".pan", n + " paneo", 0, -1, 1, Esc::Lin, "%");
+    std::string k = std::to_string(i + 1), q = "salida" + k, n = "Salida " + k; int b = P(q + ".vol", n + " volumen", .316f, 0, 1, Esc::Lin, "%"); adsr(q, n, .004f, .5f, .8f, .25f); P(q + ".pan", n + " paneo", 0, -1, 1, Esc::Lin, "%"); P(q + ".tt", n + " tramo extra, tiempo", .001f, .001f, 5, Esc::Exp, "s"); P(q + ".tn", n + " tramo extra, nivel", .7f, 0, 1, Esc::Lin, "%");
     int a = E(q + ".ent", n + " audio", 1), m = E(q + ".mod", n + " modulación", 1); R.nodos.push_back({Tipo::Salida, i, b, -1, {a, m}, (int)R.sals.size(), 0});
   }
   { int b = P("vocal.boca", "Vocal boca", .1f, 0, 1, Esc::Lin, "%"); P("vocal.fuerza", "Vocal fuerza", .8f, 0, 1, Esc::Lin, "%"); int a = E("vocal.ent", "Vocal audio", 1), m = E("vocal.mod", "Vocal modulación", .5f); R.nodos.push_back({Tipo::Vocal, 0, b, -1, {a, m}, S("vocal", "Vocal"), 1}); }
@@ -94,6 +94,10 @@ static Registro arma() {
   P("eco.izq", "Eco tiempo izquierdo", .375f, .02f, 2, Esc::Exp, "s"); P("eco.der", "Eco tiempo derecho", .5f, .02f, 2, Esc::Exp, "s"); P("eco.rep", "Eco repeticiones", .45f, 0, 1, Esc::Lin, "%"); P("eco.mezcla", "Eco mezcla", 0, 0, 1, Esc::Lin, "%"); P("eco.cruce", "Eco cruce", .3f, 0, 1, Esc::Lin, "%"); P("eco.tono", "Eco brillo", 5000, 400, 16000, Esc::Exp, "Hz"); P("eco.tempo", "Eco con el tempo", 0, 0, 0, Esc::Op, "", {"Libre", "Con el tempo"}); vcas("eco", "Eco");
   std::vector<std::string> dest = {"Corte del filtro 1", "Corte del filtro 2", "Corte del filtro 3", "Resonancia 1", "Resonancia 2", "Modulación 1", "Modulación 2", "Boca", "Corre hertz", "Velocidad LFO 1", "Ancho 1 a 3", "Eco"};
   for (int i = 0; i < 2; ++i) { int x = P(i ? "mariposa.y" : "mariposa.x", i ? "Mariposa arriba y abajo" : "Mariposa a los lados", i ? 5.f : 0.f, 0, 0, Esc::Op, "", dest); R.params[(size_t)x].autom = false; }
+  { std::vector<std::string> ve, ir = {"Sigue normal"}; for (int i = 1; i <= 8; ++i) ve.push_back(i == 1 ? "1 vez" : std::to_string(i) + " veces"); for (int i = 1; i <= 24; ++i) ir.push_back("Salta al " + std::to_string(i));
+    for (int l = 1; l <= 4; ++l) for (int i = 1; i <= 24; ++i) { std::string q = "linea" + std::to_string(l), k = std::to_string(i), n = "Línea " + std::to_string(l) + " paso " + k; int x = P(q + ".v" + k, n + " se repite", 0, 0, 0, Esc::Op, "", ve); R.params[(size_t)x].autom = false; x = P(q + ".s" + k, n + " después", 0, 0, 0, Esc::Op, "", ir); R.params[(size_t)x].autom = false; } }
+  { int s0 = S("tecla.nota", "Teclado nota"); S("tecla.fuerza", "Teclado fuerza"); S("tecla.golpe", "Teclado golpe"); S("tecla.rueda", "Teclado rueda"); S("tecla.presion", "Teclado presión"); S("externo", "Audio externo"); R.nodos.push_back({Tipo::Tecla, 0, 0, -1, {}, s0, 6}); }
+  P("voces", "Voces a la vez", 1, 0, 0, Esc::Op, "", {"8", "16", "32"}); P("glis", "Deslizar por", 0, 0, 0, Esc::Op, "", {"Continuo", "Semitonos"});
   P("vibrato", "Vibrato", 0, 0, 1, Esc::Lin, "%");
   P("volumen", "Volumen general", .7f, 0, 1, Esc::Lin, "%"); P("modo", "Voces", 2, 0, 0, Esc::Op, "", {"Una voz", "Unísono", "Acordes"}); P("deslizar", "Deslizar", .001f, .001f, 3, Esc::Exp, "s"); P("rueda", "Rueda de tono", 2, 0, 24, Esc::Lin, "semitonos"); P("dinamica", "Fuerza al tocar", .6f, 0, 1, Esc::Lin, "%"); P("abre", "Unísono separación", .25f, 0, 1, Esc::Lin, "%"); P("deriva", "Deriva analógica", .3f, 0, 1, Esc::Lin, "%");
   R.duenio.resize(R.sals.size());

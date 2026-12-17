@@ -5,7 +5,7 @@
 #include <vector>
 namespace ale {
 constexpr int N = 16;           // muestras por bloque interno
-enum class Tipo { Osc, Mez, Env, Lfo, Ruido, Azar, Filtro, Salida, Vocal, Anillo, Corre, Sec, Seg, Ret };
+enum class Tipo { Osc, Mez, Env, Lfo, Ruido, Azar, Filtro, Salida, Vocal, Anillo, Corre, Sec, Seg, Ret, Tecla };
 enum class Esc { Lin, Exp, Op };
 struct Param {
   std::string id, nombre; float def, min, max; Esc esc; std::string unidad; std::vector<std::string> ops; bool autom = true;

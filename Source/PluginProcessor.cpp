@@ -1,20 +1,21 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 using namespace ale;
-AleProcessor::AleProcessor() : AudioProcessor(BusesProperties().withOutput("Principal", juce::AudioChannelSet::stereo(), true)) {
+AleProcessor::AleProcessor() : AudioProcessor(BusesProperties().withInput("Audio externo", juce::AudioChannelSet::stereo(), false).withOutput("Principal", juce::AudioChannelSet::stereo(), true)) {
   auto& R = reg(); for (size_t i = 0; i < R.params.size(); ++i) { auto* p = new ParamAle(R.params[i], (int)i); ps.push_back(p); addParameter(p); } carga(fabrica(0), false);
 }
-bool AleProcessor::isBusesLayoutSupported(const BusesLayout& l) const { return l.getMainOutputChannelSet() == juce::AudioChannelSet::stereo(); }
-void AleProcessor::prepareToPlay(double sr, int) { for (size_t i = 0; i < ps.size(); ++i) motor.v[i] = ps[i]->get(); motor.prepara(sr); setLatencySamples(sr > 80000 ? 0 : 12); }
+bool AleProcessor::isBusesLayoutSupported(const BusesLayout& l) const { if (l.getMainOutputChannelSet() != juce::AudioChannelSet::stereo()) return false; const auto e = l.getMainInputChannelSet(); return e.isDisabled() || e == juce::AudioChannelSet::stereo() || e == juce::AudioChannelSet::mono(); }
+void AleProcessor::prepareToPlay(double sr, int bl) { entrada.assign((size_t)juce::jmax(bl, 8192), 0.f); for (size_t i = 0; i < ps.size(); ++i) motor.v[i] = ps[i]->get(); motor.prepara(sr); setLatencySamples(sr > 80000 ? 0 : 12); }
 void AleProcessor::processBlock(juce::AudioBuffer<float>& b, juce::MidiBuffer& midi) {
   juce::ScopedNoDenormals nd; const int n = b.getNumSamples(); if (b.getNumChannels() < 2) { b.clear(); return; } for (size_t i = 0; i < ps.size(); ++i) motor.v[i].store(ps[i]->get(), std::memory_order_relaxed);
   { double bpm = 0, ppq = 0; bool toca = false; if (auto* h = getPlayHead()) if (const auto x = h->getPosition()) { if (const auto t = x->getBpm()) if (*t > 0) bpm = *t; if (const auto q = x->getPpqPosition()) { ppq = *q; toca = x->getIsPlaying(); } } if (wrapperType == wrapperType_Standalone) { bpm = 0; toca = false; } motor.transporte(bpm, ppq, toca); }
+  const float* ext = nullptr; { const int ne = juce::jmin(getMainBusNumInputChannels(), b.getNumChannels()); if (ne > 0 && n <= (int)entrada.size()) { for (int i = 0; i < n; ++i) { float x = 0; for (int c = 0; c < ne; ++c) x += b.getSample(c, i); entrada[(size_t)i] = x / (float)ne; } ext = entrada.data(); } }
   teclado.processNextMidiBuffer(midi, 0, n, true); int k = 0; float *L = b.getWritePointer(0), *R = b.getWritePointer(1);
   for (const auto m : midi) {
-    int t = juce::jlimit(0, n, m.samplePosition); if (t > k) { motor.corre(L + k, R + k, t - k); k = t; } const auto x = m.getMessage();
-    if (x.isNoteOn()) motor.notaOn(x.getNoteNumber(), x.getFloatVelocity()); else if (x.isNoteOff()) motor.notaOff(x.getNoteNumber()); else if (x.isPitchWheel()) motor.rueda((float)(x.getPitchWheelValue() - 8192) / 8192.f); else if (x.isSustainPedalOn()) motor.pedal(true); else if (x.isSustainPedalOff()) motor.pedal(false); else if (x.isAllSoundOff() || x.isAllNotesOff()) motor.calla(); else if (x.isControllerOfType(1)) motor.modula((float)x.getControllerValue() / 127.f);
+    int t = juce::jlimit(0, n, m.samplePosition); if (t > k) { motor.corre(L + k, R + k, t - k, ext ? ext + k : nullptr); k = t; } const auto x = m.getMessage();
+    if (x.isNoteOn()) motor.notaOn(x.getNoteNumber(), x.getFloatVelocity()); else if (x.isNoteOff()) motor.notaOff(x.getNoteNumber()); else if (x.isPitchWheel()) motor.rueda((float)(x.getPitchWheelValue() - 8192) / 8192.f); else if (x.isSustainPedalOn()) motor.pedal(true); else if (x.isSustainPedalOff()) motor.pedal(false); else if (x.isAllSoundOff() || x.isAllNotesOff()) motor.calla(); else if (x.isChannelPressure()) motor.presiona((float)x.getChannelPressureValue() / 127.f); else if (x.isAftertouch()) motor.presiona((float)x.getAfterTouchValue() / 127.f); else if (x.isControllerOfType(1)) motor.modula((float)x.getControllerValue() / 127.f);
   }
-  if (k < n) motor.corre(L + k, R + k, n - k); midi.clear(); for (int c = 2; c < b.getNumChannels(); ++c) b.clear(c, 0, n);
+  if (k < n) motor.corre(L + k, R + k, n - k, ext ? ext + k : nullptr); midi.clear(); for (int c = 2; c < b.getNumChannels(); ++c) b.clear(c, 0, n);
 }
 Parche AleProcessor::parche() const { const juce::ScopedLock l(cs); auto p = act; for (size_t i = 0; i < ps.size(); ++i) p.v[i] = ps[i]->get(); return p; }
 std::vector<Cable> AleProcessor::cables() const { const juce::ScopedLock l(cs); return act.cables; }

@@ -14,7 +14,7 @@ while /usr/libexec/PlistBuddy -c "Print :$i" pkg/partes.plist >/dev/null 2>&1; d
   /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" pkg/partes.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$i:BundleIsRelocatable bool false" pkg/partes.plist
   i=$((i+1))
 done
-pkgbuild --root pkg/raiz --component-plist pkg/partes.plist --scripts pkg/scripts --identifier mx.naturalwaves.alebrijemodular --version 0.9.0 --install-location / pkg/Alebrije.pkg
+pkgbuild --root pkg/raiz --component-plist pkg/partes.plist --scripts pkg/scripts --identifier mx.naturalwaves.alebrijemodular --version 0.95.0 --install-location / pkg/Alebrije.pkg
 cat > pkg/dist.xml <<'X'
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
@@ -23,7 +23,7 @@ cat > pkg/dist.xml <<'X'
   <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
   <choices-outline><line choice="todo"/></choices-outline>
   <choice id="todo" title="Alebrije Modular"><pkg-ref id="mx.naturalwaves.alebrijemodular"/></choice>
-  <pkg-ref id="mx.naturalwaves.alebrijemodular" version="0.9.0">Alebrije.pkg</pkg-ref>
+  <pkg-ref id="mx.naturalwaves.alebrijemodular" version="0.95.0">Alebrije.pkg</pkg-ref>
 </installer-gui-script>
 X
 productbuild --distribution pkg/dist.xml --package-path pkg Alebrije-Instalador-Mac.pkg
