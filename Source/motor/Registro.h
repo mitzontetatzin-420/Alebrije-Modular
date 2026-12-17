@@ -5,10 +5,10 @@
 #include <vector>
 namespace ale {
 constexpr int N = 16;           // muestras por bloque interno
-enum class Tipo { Osc, Mez, Env, Lfo, Ruido, Azar, Filtro, Salida, Vocal, Anillo, Corre };
+enum class Tipo { Osc, Mez, Env, Lfo, Ruido, Azar, Filtro, Salida, Vocal, Anillo, Corre, Sec, Seg, Ret };
 enum class Esc { Lin, Exp, Op };
 struct Param {
-  std::string id, nombre; float def, min, max; Esc esc; std::string unidad; std::vector<std::string> ops;
+  std::string id, nombre; float def, min, max; Esc esc; std::string unidad; std::vector<std::string> ops; bool autom = true;
   float real(float v) const; float norm(float r) const; std::string texto(float v) const;
 };
 struct Entrada { std::string id, nombre; float cant; };  // cant: cantidad al conectar un cable

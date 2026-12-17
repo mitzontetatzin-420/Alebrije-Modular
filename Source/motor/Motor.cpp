@@ -42,7 +42,7 @@ std::unique_ptr<Plan> planea(const std::vector<Cable>& cs) {
 
 Motor::Motor() {
   auto& R = reg(); for (size_t i = 0; i < NP; ++i) v[i] = i < R.params.size() ? R.params[i].def : 0; for (size_t i = 0; i < NE; ++i) cant[i] = i < R.ents.size() ? R.ents[i].cant : 0;
-  iVol = R.p("volumen"); iModo = R.p("modo"); iDes = R.p("deslizar"); iRue = R.p("rueda"); iDin = R.p("dinamica"); iAbre = R.p("abre"); iDer = R.p("deriva");
+  iVol = R.p("volumen"); pSec = R.p("sec.andar"); pBan = R.p("banda1"); pEfe = R.p("efecto.tipo"); pEco = R.p("eco.izq"); iVib = R.p("vibrato"); for (auto& x : pasoUI) x = -1; iModo = R.p("modo"); iDes = R.p("deslizar"); iRue = R.p("rueda"); iDin = R.p("dinamica"); iAbre = R.p("abre"); iDer = R.p("deriva");
   plan = planea({}); teclas.reserve(128); prepara(48000);
 }
 void Motor::prepara(double f) {
@@ -50,7 +50,7 @@ void Motor::prepara(double f) {
   double sum = 0; const int M = 47; for (int i = 0; i < M; ++i) { double x = i - 23, a = x == 0 ? .5 : std::sin(3.14159265358979 * x * .5) / (3.14159265358979 * x); double w = .35875 - .48829 * std::cos(2 * 3.14159265358979 * (i + .5) / M) + .14128 * std::cos(4 * 3.14159265358979 * (i + .5) / M) - .01168 * std::cos(6 * 3.14159265358979 * (i + .5) / M); fir[i] = (float)(a * w); sum += fir[i]; }
   for (int i = 0; i < M; ++i) fir[i] /= (float)sum;
   auto& R = reg(); for (size_t i = 0; i < R.params.size(); ++i) { vs[i] = v[i]; r0[i] = r1[i] = R.params[i].real(vs[i]); } for (size_t i = 0; i < NE; ++i) c0[i] = c1[i] = cant[i];
-  std::memset(cola, 0, sizeof cola); calla();
+  std::memset(cola, 0, sizeof cola); calla(); int lc = 1; while (lc < fsH * .06) lc *= 2; int le = 1; while (le < fsH * 2.1) le *= 2; for (auto& e : fx) { e = Efectos{}; e.cor.assign((size_t)lc * 2, 0); for (auto& q : e.eco) q.assign((size_t)le, 0); for (float& a : e.ant) a = 1e9f; } posS = 0;
 }
 void Motor::pon(std::unique_ptr<Plan> p) { std::lock_guard<std::mutex> l(llave); viejo.reset(); nuevo = std::move(p); hay = true; }
 int Motor::vocesVivas() const { int c = 0; for (auto& z : vz) c += z.viva; return c; }
@@ -67,7 +67,7 @@ void Motor::arranca(Voz& z, int n, float vel, bool liga) {
 }
 static float ultima = 60;
 void Motor::notaOn(int n, float vel) {
-  int modo = (int)r1[iModo]; teclas.erase(std::remove(teclas.begin(), teclas.end(), n), teclas.end()); bool habia = !teclas.empty(); teclas.push_back(n); sostenidas[n] = false;
+  int modo = (int)r1[iModo]; teclas.erase(std::remove(teclas.begin(), teclas.end(), n), teclas.end()); bool habia = !teclas.empty(); if (!habia && !anda) posS = 0; teclas.push_back(n); sostenidas[n] = false;
   bool des = r1[iDes] > .0015f;
   if (modo == 2) { for (auto& z : vz) if (z.viva && z.gate && z.nota == n) { arranca(z, n, vel, false); return; } Voz& z = libre(); arranca(z, n, vel, false); z.tono = des ? ultima : (float)n; z.pan = 0; z.desaf = 0; }
   else { int c = modo ? 5 : 1; for (int i = 0; i < VOCES; ++i) { Voz& z = vz[(size_t)i]; if (i >= c) { z.gate = false; continue; } bool viva = z.viva && z.gate; arranca(z, n, vel, habia && viva); if (!viva) z.tono = des ? ultima : (float)n; float x = c == 1 ? 0 : (float)i / (float)(c - 1) * 2 - 1; z.desaf = x; z.pan = x * .7f; } }
@@ -101,6 +101,19 @@ void Motor::nodo(Voz& z, int in_, int k0, int n) {
       float base = (nota - 69 + r1[g] + r1[p] + r1[p + 1] + (r1[p + 2] - 2) * 12 + z.desaf * r1[iAbre] * .6f * (1 + .13f * (float)(i % 3)) + (z.oder[i] * 60 + (float)((i * 7 + (int)(&z - vz.data()) * 5) % 11 - 5) * .006f) * r1[iDer]) * (1.f / 12) + (sig == 2 ? 0 : bendS * r1[iRue] * (1.f / 12) + vibAct);
       base += 8.78135971f; // log2(440)
       bool fm = con(q.ent[0]) || con(q.ent[1]), pw = con(q.ent[2]); float dt = lim(p2(base) * ifs, 0, .45f), idt = 1 / std::max(dt, 1e-9f), ph = z.oph[i];
+      if (i % 3 && r1[p + 3] > .5f) {              // sincronia dura con esquinas suavizadas (dos muestras de espera)
+        int m = p - (i % 3 == 2 ? 4 : 0) - 3; float bm = (nota - 69 + r1[g] + r1[m] + r1[m + 1] + (r1[m + 2] - 2) * 12) * (1.f / 12) + (sig == 2 ? 0 : bendS * r1[iRue] * (1.f / 12) + vibAct) + 8.78135971f; float dm = lim(p2(bm) * ifs, 1e-9f, .45f), mp = z.mph[i]; int w = z.pk4[i]; auto& B = z.pend[i];
+        for (int k = k0; k < fin; ++k) {
+          if (fm) { float gm = 4 * in(z, q.ent[1], k); dm = lim(p2(bm + gm) * ifs, 1e-9f, .45f); dt = lim(p2(base + gm + 4 * in(z, q.ent[0], k)) * ifs, 1e-9f, .45f); }
+          float pwv = rp(g + 1, k); if (pw) pwv = lim(pwv + .5f * in(z, q.ent[2], k), .02f, .98f); for (int o = 0; o < 4; ++o) B[o][(w + 1) & 3] = 0;
+          auto val = [&](int o, float a) { return o == 0 ? 2 * a - 1 : o == 1 ? (a < .5f ? 4 * a - 1 : 3 - 4 * a) : o == 2 ? (a < pwv ? 1.f : -1.f) : senoF(a); };
+          auto suelta = [&](int o, float J, float d) { B[o][(w + 1) & 3] += J * blep(d + 1); B[o][w & 3] += J * blep(d); B[o][(w + 3) & 3] += J * blep(d - 1); B[o][(w + 2) & 3] += J * blep(d - 2); };
+          auto avanza = [&](float from, float cuanto, float resta) { float a = from + cuanto; float v = dt; if (from < pwv && a >= pwv) suelta(2, -2, resta + (a - pwv) / v); if (a >= 1) { a -= 1; suelta(0, -2, resta + a / v); suelta(2, 2, resta + a / v); if (a >= pwv) suelta(2, -2, resta + (a - pwv) / v); } return a; };
+          mp += dm; float nph;
+          if (mp >= 1) { mp -= 1; float d = lim(mp / dm, 0, .9999f); float a = avanza(ph, dt * (1 - d), d); for (int o = 0; o < 4; ++o) suelta(o, val(o, 0) - val(o, a), d); nph = avanza(0, dt * d, 0); } else nph = avanza(ph, dt, 0);
+          ph = nph; for (int o = 0; o < 4; ++o) { B[o][w & 3] += val(o, ph); if (plan->usada[(size_t)(q.sal + o)]) o0[k + o * N] = B[o][(w + 2) & 3]; } ++w;
+        }
+        z.oph[i] = ph; z.mph[i] = mp; z.pk4[i] = w & 3; break; }
       float* bt = o0 + N; float* bc = o0 + 2 * N; float* bs = o0 + 3 * N;
       for (int k = k0; k < fin; ++k) {
         if (fm) { dt = lim(p2(base + 4 * (in(z, q.ent[0], k) + in(z, q.ent[1], k))) * ifs, 1e-9f, .45f); idt = 1 / dt; }
@@ -118,8 +131,8 @@ void Motor::nodo(Voz& z, int in_, int k0, int n) {
       float ka = 1 - std::exp(-ifs * 1.609f / r1[p]), kd = 1 - std::exp(-ifs * 4 / r1[p + 1]), kr = 1 - std::exp(-ifs * 5 / r1[p + 3]); bool ext = con(q.ent[0]);
       for (int k = k0; k < fin; ++k) o0[k] = env(z.env[q.num], ext ? in(z, q.ent[0], k) > .1f : z.gate, ka, kd, r1[p + 2], kr); break; }
     case Tipo::Lfo: {
-      int i = q.num; float w = r1[p + 2], ret = r1[p + 1] > .0015f ? r1[p + 1] : 0;
-      for (int k = k0; k < fin; ++k) { float ph = z.lph[i], g = ret > 0 ? lim((z.lt[i] - ret) / (ret * .5f + .01f), 0, 1) : 1; z.lt[i] += ifs; o0[k] = (1 - 2 * ph) * g; o0[k + N] = (ph < w ? 2 * ph / w - 1 : 1 - 2 * (ph - w) / (1 - w)) * g; o0[k + 2 * N] = (ph < w ? 1.f : -1.f) * g; o0[k + 3 * N] = senoF(ph) * g; ph += r1[p] * ifs; z.lph[i] = ph >= 1 ? ph - 1 : ph; } break; }
+      int i = q.num; float w = r1[p + 2], ret = r1[p + 1] > .0015f ? r1[p + 1] : 0; static const float DV[10] = {0, 16, 8, 4, 2, 1, .5f, 1.f / 3, .25f, .125f}; int dv = (int)r1[p + 3]; float hz = dv ? bpmUI.load(std::memory_order_relaxed) / 60 / DV[dv] : r1[p];
+      for (int k = k0; k < fin; ++k) { float ph = z.lph[i], g = ret > 0 ? lim((z.lt[i] - ret) / (ret * .5f + .01f), 0, 1) : 1; z.lt[i] += ifs; o0[k] = (1 - 2 * ph) * g; o0[k + N] = (ph < w ? 2 * ph / w - 1 : 1 - 2 * (ph - w) / (1 - w)) * g; o0[k + 2 * N] = (ph < w ? 1.f : -1.f) * g; o0[k + 3 * N] = senoF(ph) * g; ph += hz * ifs; z.lph[i] = ph >= 1 ? ph - 1 : ph; } break; }
     case Tipo::Ruido: {
       float gl = 1 - std::exp(-2 * PI * r1[p + 1] * ifs), gh = 1 - std::exp(-2 * PI * r1[p + 2] * ifs);
       for (int k = k0; k < fin; ++k) { float w = azar(z.semilla); z.pk[0] = .99765f * z.pk[0] + w * .0990460f; z.pk[1] = .96300f * z.pk[1] + w * .2965164f; z.pk[2] = .57000f * z.pk[2] + w * 1.0526913f; float r = (z.pk[0] + z.pk[1] + z.pk[2] + w * .1848f) * .22f; float x = w + (r * 1.6f - w) * r1[p]; z.rlp += gl * (x - z.rlp); z.rhp += gh * (x - z.rhp); o0[k] = w; o0[k + N] = r; o0[k + 2 * N] = z.rlp; o0[k + 3 * N] = x - z.rhp; } break; }
@@ -144,13 +157,16 @@ void Motor::nodo(Voz& z, int in_, int k0, int n) {
       } break; }
     case Tipo::Salida: {
       int i = q.num; float ka = 1 - std::exp(-ifs * 1.609f / r1[p + 1]), kd = 1 - std::exp(-ifs * 4 / r1[p + 2]), kr = 1 - std::exp(-ifs * 5 / r1[p + 4]); bool am = con(q.ent[1]); float pa = lim(r1[p + 5] + z.pan, -1, 1), gl = std::sqrt(.5f * (1 - pa)), gr = std::sqrt(.5f * (1 + pa)), ve = 1 - r1[iDin] * (1 - z.vel * z.vel);
-      for (int k = k0; k < fin; ++k) { float e = env(z.esal[i], z.gate, ka, kd, r1[p + 3], kr); float a = rp(p, k), x = in(z, q.ent[0], k) * e * a * a * 4 * ve; if (am) x *= lim(1 + in(z, q.ent[1], k), 0, 2); x = 2 * th(x * .5f); mezL[k] += x * gl; mezR[k] += x * gr; } break; }
+      for (int k = k0; k < fin; ++k) { float e = env(z.esal[i], z.gate, ka, kd, r1[p + 3], kr); float a = rp(p, k), x = in(z, q.ent[0], k) * e * a * a * 10 * ve; if (am) x *= lim(1 + in(z, q.ent[1], k), 0, 2); x = 2 * th(x * .5f); mez[i][0][k] += x * gl; mez[i][1][k] += x * gr; } break; }
     case Tipo::Vocal: {
       static const float F[5][3] = {{800, 1150, 2800}, {400, 1700, 2600}, {300, 2250, 3000}, {430, 820, 2600}, {325, 700, 2500}}; static const float A[3] = {1, .6f, .35f};
       if (k0 == 0) { float b = lim(r1[p] + in(z, q.ent[1], 0), 0, 1) * 3.999f; int j = (int)b; float f = b - (float)j; for (int c = 0; c < 3; ++c) z.vc[c][0] = tang(std::min(.4f, (F[j][c] + (F[j + 1][c] - F[j][c]) * f) * ifs)); }
       for (int k = k0; k < fin; ++k) { float x = lim(in(z, q.ent[0], k), -4, 4), y = 0; for (int c = 0; c < 3; ++c) { float lp, bp, hp; svf(z.voc[c], x, z.vc[c][0], .11f, lp, bp, hp); y += bp * .28f * A[c]; } o0[k] = lim(x + (y * 1.6f - x) * r1[p + 1], -4, 4); } break; }
     case Tipo::Anillo: { bool dos = con(q.ent[1]); float f = p2((z.tono - 69) / 12 + 8.78135971f + .5f) * ifs;
       for (int k = k0; k < fin; ++k) { float a = in(z, q.ent[0], k), b; if (dos) b = in(z, q.ent[1], k); else { z.anph += f; if (z.anph >= 1) z.anph -= 1; b = senoF(z.anph); } o0[k] = lim((a + (a * b * 1.3f - a) * rp(p, k)) * rp(p + 1, k), -4, 4); } break; }
+    case Tipo::Sec: for (int s = 0; s < 8; ++s) std::memcpy(o0 + s * N + k0, sb[s] + k0, sizeof(float) * (size_t)n); break;
+    case Tipo::Seg: { int i = q.num; float ks = 1 - std::exp(-ifs * 3 / r1[p + 1]), ka = 1 - std::exp(-ifs * 3 / .003f); for (int k = k0; k < fin; ++k) { float x = std::fabs(in(z, q.ent[0], k)) * r1[p], &y = z.seg[i]; y += (x - y) * (x > y ? ka : ks); o0[k] = lim(y, 0, 1.5f); if (y > .5f) z.sg[i] = true; else if (y < .35f) z.sg[i] = false; o0[k + N] = z.sg[i] ? 1.f : 0.f; } break; }
+    case Tipo::Ret: { int m = (int)r1[p + 2]; for (int k = k0; k < fin; ++k) { bool a = con(q.ent[0]) ? in(z, q.ent[0], k) > .1f : z.gate, b = con(q.ent[1]) ? in(z, q.ent[1], k) > .1f : z.gate; z.rt[0] = a ? z.rt[0] + ifs : 0; bool s1 = a && z.rt[0] >= r1[p]; if (m == 1) b = a; if (m == 2) b = s1; z.rt[1] = b ? z.rt[1] + ifs : 0; o0[k] = s1 ? 1.f : 0.f; o0[k + N] = b && z.rt[1] >= r1[p + 1] ? 1.f : 0.f; } break; }
     case Tipo::Corre: {
       static const float CO[2][4] = {{.47940087f, .87621849f, .97659759f, .99749926f}, {.16175850f, .73302893f, .94534970f, .99059915f}};
       for (int k = k0; k < fin; ++k) {
@@ -173,22 +189,23 @@ void Motor::bloque() {
   float kp = 1 - std::exp(-(float)N * ifs / .004f);
   for (size_t i = 0; i < R.params.size(); ++i) { r0[i] = r1[i]; float m = v[i].load(std::memory_order_relaxed); if (vs[i] != m) { float d = m - vs[i]; vs[i] = (std::fabs(d) < 1e-5f || R.params[i].esc == Esc::Op) ? m : vs[i] + d * kp; r1[i] = R.params[i].real(vs[i]); } }
   for (size_t i = 0; i < R.ents.size(); ++i) { c0[i] = c1[i]; float m = cant[i].load(std::memory_order_relaxed); c1[i] += (m - c1[i]) * (std::fabs(m - c1[i]) < 1e-4f ? 1 : kp); dc[i] = (c1[i] - c0[i]) * (1.f / N); }
-  bendS += (bend - bendS) * kp; vph += 5.6f * (float)N * ifs; vph -= std::floor(vph); vibAct = vib * senoF(vph) * (.6f / 12);
-  std::memset(mezL, 0, sizeof mezL); std::memset(mezR, 0, sizeof mezR);
-  for (auto& z : vz) if (z.viva) { float a = mezL[0], b = mezR[0]; (void)a; (void)b; voz(z); bool mal = false; for (int k = 0; k < N; ++k) if (!(std::fabs(mezL[k]) < 1e4f) || !(std::fabs(mezR[k]) < 1e4f)) mal = true; if (mal) { uint32_t s = z.semilla | 1; z = Voz{}; z.semilla = s; std::memset(mezL, 0, sizeof mezL); std::memset(mezR, 0, sizeof mezR); } }
+  bendS += (bend - bendS) * kp; vph += 5.6f * (float)N * ifs; vph -= std::floor(vph); vibAct = std::min(1.f, vib.load() + r1[iVib]) * senoF(vph) * (.6f / 12); secuencia();
+  std::memset(mez, 0, sizeof mez);
+  for (auto& z : vz) if (z.viva) { voz(z); bool mal = false; for (int k = 0; k < N; ++k) for (auto& b : mez) if (!(std::fabs(b[0][k]) < 1e4f) || !(std::fabs(b[1][k]) < 1e4f)) mal = true; if (mal) { uint32_t s = z.semilla | 1; z = Voz{}; z.semilla = s; std::memset(mez, 0, sizeof mez); } }
   float pu0 = puerta, meta = espera ? 0.f : 1.f, paso = (float)N * ifs / .003f; puerta = puerta < meta ? std::min(meta, puerta + paso) : std::max(meta, puerta - paso);
   int sal = 0;
   for (int k = 0; k < N; ++k) {
-    float g = (pu0 + (puerta - pu0) * (float)(k + 1) * (1.f / N)); float x[2] = {mezL[k] * g, mezR[k] * g};
-    if (os == 1) { fifo[0][sal] = x[0]; fifo[1][sal++] = x[1]; continue; }
-    cola[0][cp] = x[0]; cola[1][cp] = x[1]; cp = (cp + 1) & 63;
-    if (k & 1) { for (int c = 0; c < 2; ++c) { float a = cola[c][(cp - 24) & 63] * fir[23]; for (int j = 0; j < 23; j += 2) a += fir[j] * (cola[c][(cp - 1 - j) & 63] + cola[c][(cp - 47 + j) & 63]); fifo[c][sal] = a; } ++sal; }
+    float g = (pu0 + (puerta - pu0) * (float)(k + 1) * (1.f / N)); float x[4] = {mez[0][0][k] * g, mez[0][1][k] * g, mez[1][0][k] * g, mez[1][1][k] * g};
+    if (os == 1) { for (int c = 0; c < 4; ++c) fifo[c][sal] = x[c]; ++sal; continue; }
+    for (int c = 0; c < 4; ++c) cola[c][cp] = x[c]; cp = (cp + 1) & 63;
+    if (k & 1) { for (int c = 0; c < 4; ++c) { float a = cola[c][(cp - 24) & 63] * fir[23]; for (int j = 0; j < 23; j += 2) a += fir[j] * (cola[c][(cp - 1 - j) & 63] + cola[c][(cp - 47 + j) & 63]); fifo[c][sal] = a; } ++sal; }
   }
+  efectos(0, fifo[0], fifo[1], sal); efectos(1, fifo[2], fifo[3], sal); for (int k = 0; k < sal; ++k) { sfx[0][k] = fifo[0][k] + fifo[2][k]; sfx[1][k] = fifo[1][k] + fifo[3][k]; }
   fn = sal; fi = 0;
 }
 void Motor::corre(float* L, float* Rr, int n) {
   float m = 0;
-  for (int i = 0; i < n; ++i) { if (fi >= fn) bloque(); float g = r1[iVol] * r1[iVol] * .9f; float a = fifo[0][fi] * g, b = fifo[1][fi] * g; ++fi; auto tope = [](float x) { float y = std::fabs(x); if (y < .7f) return x; y = .7f + .3f * th((y - .7f) / .3f); return x < 0 ? -y : y; }; L[i] = tope(a); Rr[i] = tope(b); m = std::max(m, std::max(std::fabs(L[i]), std::fabs(Rr[i]))); }
+  for (int i = 0; i < n; ++i) { if (fi >= fn) bloque(); float g = r1[iVol] * r1[iVol] * .9f; float a = sfx[0][fi] * g, b = sfx[1][fi] * g; ++fi; auto tope = [](float x) { float y = std::fabs(x); if (y < .7f) return x; y = .7f + .3f * th((y - .7f) / .3f); return x < 0 ? -y : y; }; L[i] = tope(a); Rr[i] = tope(b); m = std::max(m, std::max(std::fabs(L[i]), std::fabs(Rr[i]))); }
   pico.store(std::max(m, pico.load() * .9f));
 }
 }

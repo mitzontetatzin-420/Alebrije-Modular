@@ -4,7 +4,7 @@
 #include "motor/Motor.h"
 struct ParamAle : juce::AudioParameterFloat {
   ParamAle(const ale::Param& p, int i) : AudioParameterFloat(juce::ParameterID(juce::String(p.id).replaceCharacter('.', '_'), 1), juce::String::fromUTF8(p.nombre.c_str()), p.esc == ale::Esc::Op ? juce::NormalisableRange<float>(0, 1, 1.f / (float)(p.ops.size() - 1)) : juce::NormalisableRange<float>(0, 1), p.def,
-    juce::AudioParameterFloatAttributes().withStringFromValueFunction([i](float v, int) { return juce::String::fromUTF8(ale::reg().params[(size_t)i].texto(v).c_str()); })) {}
+    juce::AudioParameterFloatAttributes().withAutomatable(p.autom).withStringFromValueFunction([i](float v, int) { return juce::String::fromUTF8(ale::reg().params[(size_t)i].texto(v).c_str()); })) {}
 };
 class AleProcessor : public juce::AudioProcessor {
 public:

@@ -34,6 +34,6 @@ Referencia de comportamiento (manual público del Modular V 3.0 que envió Mitzo
 - Orden fijo: banco de 14 filtros (80 a 5600 Hz y extremo agudo; nivel y ancho), coro (3 tipos) o fase (6/12 etapas), eco estéreo con cruces y sync.
 - Cada efecto puede aplicarse a la salida 1, la 2 o ambas.
 
-## Controles que faltan en la maqueta
-Sync, PWM, seguimiento, cantidad por entrada, inversión, saturación, enlace, paneo, pendiente, etapas. Van en una tarjeta que se abre al tocar el nombre del módulo.
-Faltan también 3 de los 4 seguidores de volumen.
+## Estado (0.9)
+Hecho: todo lo anterior salvo lo de abajo. Los efectos no tienen agujeros: cada uno se aplica a la salida 1, la 2 o ambas.
+Pendiente: pendiente intermedia en la envolvente de salida, sincronía suave, enlace entre canales, repetir/saltar paso, glissando.

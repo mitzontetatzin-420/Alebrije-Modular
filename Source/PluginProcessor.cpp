@@ -8,6 +8,7 @@ bool AleProcessor::isBusesLayoutSupported(const BusesLayout& l) const { return l
 void AleProcessor::prepareToPlay(double sr, int) { for (size_t i = 0; i < ps.size(); ++i) motor.v[i] = ps[i]->get(); motor.prepara(sr); setLatencySamples(sr > 80000 ? 0 : 12); }
 void AleProcessor::processBlock(juce::AudioBuffer<float>& b, juce::MidiBuffer& midi) {
   juce::ScopedNoDenormals nd; const int n = b.getNumSamples(); if (b.getNumChannels() < 2) { b.clear(); return; } for (size_t i = 0; i < ps.size(); ++i) motor.v[i].store(ps[i]->get(), std::memory_order_relaxed);
+  { double bpm = 0, ppq = 0; bool toca = false; if (auto* h = getPlayHead()) if (const auto x = h->getPosition()) { if (const auto t = x->getBpm()) if (*t > 0) bpm = *t; if (const auto q = x->getPpqPosition()) { ppq = *q; toca = x->getIsPlaying(); } } if (wrapperType == wrapperType_Standalone) { bpm = 0; toca = false; } motor.transporte(bpm, ppq, toca); }
   teclado.processNextMidiBuffer(midi, 0, n, true); int k = 0; float *L = b.getWritePointer(0), *R = b.getWritePointer(1);
   for (const auto m : midi) {
     int t = juce::jlimit(0, n, m.samplePosition); if (t > k) { motor.corre(L + k, R + k, t - k); k = t; } const auto x = m.getMessage();
@@ -25,7 +26,7 @@ void AleProcessor::cables(std::vector<Cable> c) { { const juce::ScopedLock l(cs)
 void AleProcessor::cantidad(int e, float c) { { const juce::ScopedLock l(cs); for (auto& x : act.cables) if (x.e == e) x.cant = c; } motor.cantidad(e, c); ++version; }
 std::unique_ptr<juce::XmlElement> AleProcessor::aXml(const Parche& p) {
   auto x = std::make_unique<juce::XmlElement>("ALEBRIJE"); auto& R = reg(); x->setAttribute("version", 1); x->setAttribute("nombre", juce::String::fromUTF8(p.nombre.c_str())); x->setAttribute("clase", juce::String::fromUTF8(p.clase.c_str()));
-  for (size_t i = 0; i < R.params.size(); ++i) { auto* e = x->createNewChildElement("P"); e->setAttribute("id", juce::String(R.params[i].id)); e->setAttribute("v", juce::String((double)p.v[i], 9)); }
+  for (size_t i = 0; i < R.params.size(); ++i) { if (std::fabs(p.v[i] - R.params[i].def) < 1e-7f) continue; auto* e = x->createNewChildElement("P"); e->setAttribute("id", juce::String(R.params[i].id)); e->setAttribute("v", juce::String((double)p.v[i], 9)); }
   for (auto& c : p.cables) { auto* e = x->createNewChildElement("C"); e->setAttribute("de", juce::String(R.sals[(size_t)c.s].id)); e->setAttribute("a", juce::String(R.ents[(size_t)c.e].id)); e->setAttribute("cant", juce::String((double)c.cant, 9)); e->setAttribute("color", c.color); } return x;
 }
 bool AleProcessor::deXml(const juce::XmlElement& x, Parche& p) {
