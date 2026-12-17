@@ -1,0 +1,26 @@
+// La pantalla de modulos: dibujo del alebrije, perillas, agujeros y cables.
+#pragma once
+#include "../PluginProcessor.h"
+struct Fuentes { juce::Typeface::Ptr chango, b6, b7; static Fuentes& f(); juce::Font t(float px) const, s(float px) const, n(float px) const; };
+class Lienzo : public juce::Component, private juce::Timer {
+public:
+  explicit Lienzo(AleProcessor&); ~Lienzo() override { stopTimer(); }
+  void paint(juce::Graphics&) override; void resized() override { fondo = {}; capa = {}; repaint(); }
+  void mouseDown(const juce::MouseEvent&) override; void mouseDrag(const juce::MouseEvent&) override; void mouseUp(const juce::MouseEvent&) override; void mouseDoubleClick(const juce::MouseEvent&) override; void mouseMove(const juce::MouseEvent&) override; void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&) override; void mouseExit(const juce::MouseEvent&) override { encima = -1; }
+  struct Perilla { int p; float x, y, d; juce::String lab; juce::Colour hilo, fg; };
+  struct Barra { int p; float x, y, h; juce::Colour c; };
+  struct Jack { bool sale; int id; float x, y; juce::String lab; juce::Colour fg; int onda; };
+  struct Tipo { int p; juce::Rectangle<float> r; };
+  struct Panel { juce::String nombre; juce::Rectangle<float> r; juce::Colour bg, fg, orilla; std::vector<int> extra; };
+  struct Texto { juce::String t; float x, y, w, px; juce::Colour c; bool titulo; juce::Colour fondo; };
+  struct Boton { juce::String t; juce::Rectangle<float> r; std::vector<int> extra; int que; };
+  std::vector<Perilla> perillas; std::vector<Barra> barras; std::vector<Jack> jacks; std::vector<Tipo> tipos; std::vector<Panel> paneles; std::vector<Texto> textos; std::vector<Boton> botones;
+  void sondea() { timerCallback(); } void abreTarjeta(const juce::String&, const std::vector<int>&, juce::Point<float>); int tarjetaFilas() const { return (int)tar.filas.size(); } bool verCables = true;
+private:
+  void timerCallback() override; void arma(); void dibujaFondo(juce::Graphics&); void dibujaCables(juce::Graphics&); void perilla(juce::Graphics&, const Perilla&); void cable(juce::Graphics&, juce::Point<float>, juce::Point<float>, juce::Colour);
+  juce::Point<float> pt(const juce::MouseEvent& e) const { return e.position / esc(); } float esc() const { return (float)getWidth() / 1600.f; } void sucio(juce::Rectangle<float> r) { repaint((r * esc()).getSmallestIntegerContainer().expanded(2)); }
+  int jackEn(juce::Point<float>, float radio = 15) const; int ctlEn(juce::Point<float>) const; juce::Rectangle<float> zona(int p) const; void menu(); void aviso(const juce::String&); void ponParam(int p, float v);
+  struct Tarjeta { bool abierta = false; juce::String titulo; std::vector<int> filas; juce::Rectangle<float> r; } tar; int filaEn(juce::Point<float>) const; juce::Rectangle<float> barraFila(int) const;
+  AleProcessor& pr; juce::Image fondo, capa; float escFondo = 0; std::vector<float> visto; int verVista = -1; juce::String letrero; int letreroT = 0;
+  int mano = -1; float manoV = 0, manoY = 0; bool horizontal = false; int cant = -1; float cantV = 0; struct { bool si = false, sale = false; int id = -1, color = 0; float cantidad = 1; juce::Point<float> p; } tira; int encima = -1, leds = -1; int color = 0; std::unique_ptr<juce::FileChooser> archivo; bool teclas[18]{};
+};

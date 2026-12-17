@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alebrije Modular, secuencia y efectos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./alebrije.css">
+<script src="./alebrije.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Chango&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFF6E6}a:hover{color:#FFC21A}
+button{font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFC21A;outline-offset:2px}
+</style>
+</helmet>
+<div onPointerMove="{{ mover }}" onPointerUp="{{ soltar }}" onPointerLeave="{{ soltar }}" ref="{{ raiz }}" style="position: relative; width: 1600px; height: 1000px; overflow: hidden; background: #24102F; color: #FFF6E6; font-family: 'Barlow Semi Condensed', sans-serif; user-select: none">
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true" style="position: absolute; inset: 0">
+<path d="{{ greca }}" stroke="#12A5A0" stroke-width="5" fill="none"></path><path d="M6 75H1600" stroke="#FF4F97" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 32"></path>
+</svg>
+<h1 style="position: absolute; left: 20px; top: 8px; margin: 0; font: 400 33px/1 Chango, sans-serif; color: #FFC21A">Alebrije Modular</h1><div style="position: absolute; left: 22px; top: 43px; font: 700 16px/1 'Barlow Semi Condensed', sans-serif">by Natural Waves</div>
+<div style="position: absolute; left: 560px; top: 8px; width: 480px; height: 46px; display: flex; align-items: center; justify-content: center; background: #FFF6E6; color: #24102F; border-radius: 10px; font: 400 24px/1 Chango,sans-serif">Dragón de copal</div>
+<button type="button" onClick="{{ toca }}" style="position: absolute; left: 1056px; top: 8px; height: 46px; width: 136px; background: #FFC21A; color: #160A1E; border-radius: 10px; font: 700 18px/1 'Barlow Semi Condensed', sans-serif">{{ textoToca }}</button>
+<nav style="position: absolute; right: 20px; top: 8px; display: flex; gap: 6px; font: 700 17px/46px 'Barlow Semi Condensed', sans-serif">
+<a href="Main.dc.html" style="padding: 0 18px; background: #160A1E; border-radius: 10px; text-decoration: none">Módulos</a>
+<a href="Secuencia.dc.html" aria-current="page" style="padding: 0 14px; background: #C4145F; border-radius: 10px; text-decoration: none">Secuencia y efectos</a>
+<a href="Tocar.dc.html" style="padding: 0 14px; background: #160A1E; border-radius: 10px; text-decoration: none">Tocar</a>
+</nav>
+
+<div class="p" style="left: 20px; top: 96px; width: 1560px; height: 452px; background-color: #FFF6E6; color: #24102F"><i style="border-color: #C4145F"></i><b>Secuencia de 24 pasos</b><span style="position: absolute; left: 300px; top: 13px; font: 600 15px/1 'Barlow Semi Condensed', sans-serif">Sube o baja cada barra para cambiar la nota. Toca el número de pasos para acortar la línea.</span></div>
+<sc-for list="{{ lineas }}" as="l" hint-placeholder-count="4">
+<div style="{{ l.fondo }}"></div>
+<div style="{{ l.nombre }}">{{ l.texto }}</div>
+<button type="button" onClick="{{ l.corta }}" style="{{ l.largoBox }}">{{ l.largo }}</button>
+</sc-for>
+<sc-for list="{{ pasos }}" as="b" hint-placeholder-count="96"><button type="button" aria-label="{{ b.aria }}" onPointerDown="{{ b.toma }}" style="{{ b.box }}"><span style="{{ b.lleno }}"></span></button></sc-for>
+<sc-for list="{{ numeros }}" as="t" hint-placeholder-count="24"><div class="l" style="{{ t.box }}">{{ t.texto }}</div></sc-for>
+
+<sc-for list="{{ paneles }}" as="p" hint-placeholder-count="5"><div class="p" style="{{ p.box }}"><i style="{{ p.orilla }}"></i><b style="{{ p.letra }}">{{ p.nombre }}</b></div></sc-for>
+<svg width="336" height="236" viewBox="-168 -118 336 236" aria-hidden="true" style="position: absolute; left: 848px; top: 598px; overflow: hidden"><sc-for list="{{ tela }}" as="r" hint-placeholder-count="6"><path d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="{{ r.g }}" stroke-linecap="round" stroke-dasharray="0 14"></path></sc-for></svg>
+<sc-for list="{{ textos }}" as="t" hint-placeholder-count="14"><div class="l" style="{{ t.box }}">{{ t.texto }}</div></sc-for>
+<button type="button" onClick="{{ cambiaEfecto }}" style="position: absolute; left: 608px; top: 606px; width: 200px; height: 46px; border-radius: 8px; background: #160A1E; font: 400 21px/1 Chango,sans-serif">{{ efecto }}</button>
+<sc-for list="{{ perillas }}" as="k" hint-placeholder-count="16"><button type="button" class="k" aria-label="{{ k.aria }}" onPointerDown="{{ k.toma }}" style="{{ k.box }}"><span style="{{ k.disco }}"><em style="{{ k.raya }}"></em></span></button><div class="l" style="{{ k.lab }}"><span style="display: block; width: 120px; font-size: 15px">{{ k.label }}</span></div></sc-for>
+<sc-for list="{{ barras }}" as="b" hint-placeholder-count="14"><button type="button" class="s" aria-label="{{ b.aria }}" onPointerDown="{{ b.toma }}" style="{{ b.box }}"><span style="{{ b.lleno }}"></span><em style="{{ b.tope }}"></em></button></sc-for>
+<sc-for list="{{ jacks }}" as="j" hint-placeholder-count="28"><button type="button" class="j" aria-label="{{ j.aria }}" style="{{ j.box }}"></button><div class="l" style="{{ j.lab }}"><span style="display: block; width: 80px">{{ j.label }}</span></div></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+const T = window.AlebrijeDatos;
+const { C, perilla, jack, panel, barra } = T;
+const COL = [C.rosa, C.naranja, C.turq, C.morado];
+const paneles = [panel('ban', 'Banco de 14 filtros', 20, 562, 548, 420, C.turq, C.hueco, C.hilo), panel('efe', 'Efecto', 580, 562, 256, 420, C.rosa, C.hilo, C.sol), panel('eco', 'Eco doble', 848, 562, 336, 420, C.morado, C.hilo, C.sol), panel('seg', 'Seguidor', 1196, 562, 180, 420, C.naranja, C.hueco, C.hilo), panel('ret', 'Retardo', 1388, 562, 192, 420, C.verde, C.hilo, C.sol)];
+const perillas = [], jacks = [], barras = [], textos = [], numeros = [];
+const tx = (texto, x, y, w, fg) => textos.push({ texto, box: `left:${x - w / 2}px;top:${y}px;width:${w}px;color:${fg};font-size:14px` });
+['80', '125', '175', '250', '350', '500', '700', '1k', '1.4k', '2k', '2.8k', '4k', '5.6k', '12k'].forEach((f, i) => { const x = 54 + i * 37; barras.push(barra('Banda ' + f, x, 616, 260, [.8, .7, .55, .6, .4, .3, .45, .65, .75, .6, .5, .35, .25, .4][i], i % 2 ? C.sol : C.hilo)); tx(f, x, 884, 40, C.hueco); });
+jacks.push(jack('banco audio', 54, 930, false, 'Entra', C.hueco), jack('banco', 106, 930, true, 'Sale', C.hueco)); tx('Los extremos son paso de graves y paso de agudos', 360, 930, 340, C.hueco);
+perillas.push(perilla('efv', 708, 742, 108, 'Velocidad', 0.35, C.sol), perilla('efp', 634, 856, 52, 'Fondo', 0.6, C.sol), perilla('efa', 708, 872, 52, 'Anchura', 0.8, C.sol), perilla('efm', 782, 856, 52, 'Mezcla', 0.4, C.sol));
+jacks.push(jack('efecto audio', 680, 942, false, 'Entra'), jack('efecto', 736, 942, true, 'Sale'));
+[['Izq', 900], ['Der', 1132]].forEach(([s, x], i) => perillas.push(perilla('ti' + s, x, 864, 60, 'Tiempo ' + s, 0.4 + i * 0.2, C.sol)));
+perillas.push(perilla('Repeticiones', 1016, 866, 64, 'Repeticiones', 0.55, C.sol)); jacks.push(jack('eco audio', 912, 942, false, 'Entra'), jack('eco izquierda', 988, 942, true, 'Sale izq'), jack('eco derecha', 1044, 942, true, 'Sale der'), jack('eco mod', 1120, 942, false, 'Mod'));
+perillas.push(perilla('segu', 1286, 668, 92, 'Sensibilidad', 0.5, C.hilo, C.hueco), perilla('sua', 1286, 786, 52, 'Suavidad', 0.3, C.hilo, C.hueco)); jacks.push(jack('seguidor audio', 1256, 872, false, 'Entra', C.hueco), jack('seguidor', 1316, 872, true, 'Sale', C.hueco), jack('seguidor disparo', 1286, 930, true, 'Disparo', C.hueco));
+[0, 1].forEach((i) => { const y = 656 + i * 162; perillas.push(perilla('ret' + i, 1444, y, 78, 'Tiempo ' + (i + 1), 0.3 + i * 0.35, C.sol)); jacks.push(jack(`retardo ${i + 1} disparo`, 1532, y - 22, false, 'Entra'), jack('retardo ' + (i + 1), 1532, y + 26, true, 'Sale')); });
+for (let i = 0; i < 24; i++) numeros.push({ texto: '' + (i + 1), box: `left:${183 + i * 54}px;top:134px;width:46px;color:${i % 4 ? '#24102F' : '#C4145F'};font-size:14px` });
+const BASE = [[.2, .2, .55, .2, .35, .2, .7, .5], [.8, .75, .65, .5, .4, .5, .65, .75], [.3, .9, .3, .5, .3, .9, .6, .2], [.1, .25, .4, .55, .7, .85, .95, .5]];
+const pasos = []; BASE.forEach((f, l) => { for (let i = 0; i < 24; i++) { const id = `Línea ${l + 1} paso ${i + 1}`; T.V0[id] = Math.min(1, f[i % 8] + (i >= 16 ? (i % 3) * 0.08 : 0)); pasos.push({ id, l, i }); } for (const s of [['nota', 'Nota'], ['fuerza', 'Fuerza']]) jacks.push(jack(`línea ${l + 1} ${s[0]}`, s[0] === 'nota' ? 1506 : 1548, 188 + l * 98, true, s[1], C.noche)); });
+class Component extends DCLogic {
+  state = { v: { ...T.V0 }, paso: -1, va: false, largo: [24, 16, 12, 8], ef: 0 };
+  raiz = (el) => { this.el = el; };
+  toma(id, largo) { return (e) => { e.preventDefault(); this.mano = { id, y: e.clientY, v: this.state.v[id], largo }; }; }
+  mover = (e) => { if (!this.mano) return; const m = this.mano, s = this.el.getBoundingClientRect().width / 1600; this.setState({ v: { ...this.state.v, [m.id]: Math.max(0, Math.min(1, m.v + (m.y - e.clientY) / s / m.largo)) } }); };
+  soltar = () => { this.mano = null; };
+  toca = () => { clearInterval(this.reloj); const va = !this.state.va; if (va) this.reloj = setInterval(() => this.setState({ paso: this.state.paso + 1 }), 170); this.setState({ va, paso: va ? 0 : -1 }); };
+  componentWillUnmount() { clearInterval(this.reloj); }
+  renderVals() {
+    const S = this.state, n = 2 + Math.round(S.v.Repeticiones * 8);
+    const tela = Array.from({ length: n }, (_, i) => { const R = 12 + i * 16; return { d: `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0`, g: Math.max(2.5, 11 - i), c: ['#FFC21A', '#FF4F97', '#12C9C0', '#FFF6E6', '#FF9436'][i % 5] }; });
+    return {
+      raiz: this.raiz, mover: this.mover, soltar: this.soltar, toca: this.toca, textoToca: S.va ? 'Parar' : 'Reproducir', paneles, textos, numeros, jacks, tela,
+      greca: T.greca(), efecto: ['Coro', 'Fase'][S.ef], cambiaEfecto: () => this.setState({ ef: 1 - S.ef }),
+      perillas: perillas.map((k) => ({ ...T.ver(k, S.v[k.id]), toma: this.toma(k.id, 200) })), barras: barras.map((b) => ({ ...T.verBarra(b, S.v[b.id]), toma: this.toma(b.id, b.h) })),
+      lineas: COL.map((c, l) => { const y = 158 + l * 98; return { fondo: `position:absolute;left:34px;top:${y - 4}px;width:142px;height:90px;border-radius:8px;background:${c}`, nombre: `position:absolute;left:48px;top:${y + 6}px;font:400 21px/1 Chango,sans-serif;color:${l % 3 ? C.hueco : C.hilo}`, texto: 'Línea ' + (l + 1), largo: S.largo[l] + ' pasos', largoBox: `position:absolute;left:48px;top:${y + 40}px;width:100px;height:34px;border-radius:6px;background:#160A1E;color:#FFF6E6;font:700 16px/34px 'Barlow Semi Condensed',sans-serif`, corta: () => { const g = [8, 12, 16, 24], a = [...S.largo]; a[l] = g[(g.indexOf(a[l]) + 1) % 4]; this.setState({ largo: a }); } }; }),
+      pasos: pasos.map(({ id, l, i }) => { const on = i < S.largo[l], ya = S.paso >= 0 && S.paso % S.largo[l] === i, h = Math.max(6, S.v[id] * 88); return { aria: id, toma: this.toma(id, 88), box: `position:absolute;left:${183 + i * 54}px;top:${154 + l * 98}px;width:46px;height:88px;border-radius:6px;overflow:hidden;touch-action:none;cursor:ns-resize;opacity:${on ? 1 : 0.3};background:${i % 4 ? '#EBDCC6' : '#DCC6A6'};outline:${ya ? '4px solid #24102F' : 'none'}`, lleno: `position:absolute;left:0;right:0;bottom:0;height:${h}px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 2px,transparent 2px 6px),${ya ? C.sol : COL[l]}` }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

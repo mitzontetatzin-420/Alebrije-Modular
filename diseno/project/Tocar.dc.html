@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alebrije Modular, tocar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./alebrije.css">
+<script src="./alebrije.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Chango&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFF6E6}a:hover{color:#FFC21A}
+button{font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFC21A;outline-offset:2px}
+</style>
+</helmet>
+<div onPointerMove="{{ mover }}" onPointerUp="{{ soltar }}" onPointerLeave="{{ soltar }}" ref="{{ raiz }}" style="position: relative; width: 1600px; height: 1000px; overflow: hidden; background: #24102F; color: #FFF6E6; font-family: 'Barlow Semi Condensed', sans-serif; user-select: none">
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true" style="position: absolute; inset: 0">
+<defs><pattern id="pt" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H5" stroke="#000" stroke-opacity=".3" stroke-width="1.6"></path></pattern>
+<g id="flor"><sc-for list="{{ petalos }}" as="p" hint-placeholder-count="10"><g transform="{{ p.t }}"><ellipse cx="0" cy="-62" rx="21" ry="40" fill="currentColor"></ellipse><ellipse cx="0" cy="-62" rx="21" ry="40" fill="url(#pt)"></ellipse><path d="M0 -30V-96" stroke="#FFF6E6" stroke-width="3" stroke-dasharray="7 4"></path></g></sc-for></g></defs>
+<path d="{{ greca }}" stroke="#12A5A0" stroke-width="5" fill="none"></path><path d="M6 75H1600" stroke="#FF4F97" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 32"></path>
+<g style="color: #C4145F"><use href="#flor" transform="translate(800 262) scale(1.6)"></use></g>
+<g style="color: #F58220"><use href="#flor" transform="translate(640 448) rotate(18) scale(1.3)"></use></g>
+<g style="color: #12A5A0"><use href="#flor" transform="translate(960 448) rotate(18) scale(1.3)"></use></g>
+</svg>
+<h1 style="position: absolute; left: 20px; top: 8px; margin: 0; font: 400 33px/1 Chango, sans-serif; color: #FFC21A">Alebrije Modular</h1><div style="position: absolute; left: 22px; top: 43px; font: 700 16px/1 'Barlow Semi Condensed', sans-serif">by Natural Waves</div>
+<div role="group" aria-label="Voces" style="position: absolute; left: 560px; top: 8px; width: 480px; height: 46px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ modos }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pon }}" style="{{ m.box }}">{{ m.texto }}</button></sc-for></div>
+<nav style="position: absolute; right: 20px; top: 8px; display: flex; gap: 6px; font: 700 17px/46px 'Barlow Semi Condensed', sans-serif">
+<a href="Main.dc.html" style="padding: 0 18px; background: #160A1E; border-radius: 10px; text-decoration: none">Módulos</a>
+<a href="Secuencia.dc.html" style="padding: 0 14px; background: #160A1E; border-radius: 10px; text-decoration: none">Secuencia y efectos</a>
+<a href="Tocar.dc.html" aria-current="page" style="padding: 0 14px; background: #C4145F; border-radius: 10px; text-decoration: none">Tocar</a>
+</nav>
+
+<div class="p" style="left: 20px; top: 96px; width: 480px; height: 604px; background-color: #5B2E9E; color: #FFF6E6"><i style="border-color: #FFC21A"></i><b>Mariposa</b><span style="position: absolute; left: 15px; top: 38px; font: 600 15px/1 'Barlow Semi Condensed', sans-serif">Arrastra la mariposa y mueves dos cosas a la vez</span></div>
+<button type="button" aria-label="Mariposa, control de dos direcciones" onPointerDown="{{ tomaTela }}" style="position: absolute; left: 36px; top: 168px; width: 448px; height: 472px; touch-action: none; cursor: move; background: #160A1E; border-radius: 10px; overflow: hidden">
+<svg width="448" height="472" viewBox="-224 -236 448 472" aria-hidden="true" style="display: block"><sc-for list="{{ tela }}" as="r" hint-placeholder-count="18"><path d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 17"></path></sc-for>
+<g transform="{{ arana }}"><path d="M0 -4C-20 -70 -90 -84 -98 -46S-40 14 0 8C40 14 106 -8 98 -46S20 -70 0 -4Z" fill="#C4145F"></path><path d="M0 6C-50 8 -76 40 -58 66S-10 62 0 14C10 62 40 92 58 66S50 8 0 6Z" fill="#12A5A0"></path><g fill="#FFC21A"><circle cx="-62" cy="-42" r="17"></circle><circle cx="62" cy="-42" r="17"></circle><circle cx="-42" cy="46" r="11"></circle><circle cx="42" cy="46" r="11"></circle></g><g fill="#160A1E"><circle cx="-62" cy="-42" r="8"></circle><circle cx="62" cy="-42" r="8"></circle></g><path d="M-92 -56C-80 -84 -26 -62 -8 -18M92 -56C80 -84 26 -62 8 -18" fill="none" stroke="#FFF6E6" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 12"></path><path d="M-3 -30C-10 -54 -22 -62 -30 -62M3 -30C10 -54 22 -62 30 -62" fill="none" stroke="#F58220" stroke-width="5" stroke-linecap="round"></path><path d="M0 -34V58" stroke="#F58220" stroke-width="17" stroke-linecap="round"></path><path d="M0 -22V56" stroke="#FFF6E6" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 13"></path><g fill="#160A1E"><circle cx="-4" cy="-35" r="3"></circle><circle cx="4" cy="-35" r="3"></circle></g></g></svg></button>
+<div style="position: absolute; left: 36px; top: 652px; width: 448px; display: flex; justify-content: space-between; font: 700 18px/1 'Barlow Semi Condensed', sans-serif"><span>Corte {{ telaX }}</span><span>Modulación {{ telaY }}</span></div>
+
+<sc-for list="{{ perillas }}" as="k" hint-placeholder-count="3"><button type="button" class="k" aria-label="{{ k.aria }}" onPointerDown="{{ k.toma }}" style="{{ k.box }}"><span style="{{ k.disco }}"><em style="{{ k.raya }}"></em></span></button></sc-for>
+<sc-for list="{{ rotulos }}" as="t" hint-placeholder-count="11"><div class="l" style="{{ t.box }}">{{ t.texto }}</div></sc-for>
+<div class="p" style="left: 512px; top: 566px; width: 576px; height: 134px; background-color: #1F7A3F; color: #FFF6E6"><i style="border-color: #FFC21A"></i></div>
+<sc-for list="{{ barras }}" as="b" hint-placeholder-count="8"><button type="button" aria-label="{{ b.aria }}" onPointerDown="{{ b.toma }}" style="{{ b.box }}"><span style="{{ b.lleno }}"></span></button></sc-for>
+<sc-for list="{{ rotulos2 }}" as="t" hint-placeholder-count="8"><div class="l" style="{{ t.box }}">{{ t.texto }}</div></sc-for>
+
+<div class="p" style="left: 1100px; top: 96px; width: 480px; height: 604px; background-color: #FFC21A; color: #160A1E"><i style="border-color: #C4145F"></i><b>Sonidos</b></div>
+<div style="position: absolute; left: 1116px; top: 140px; width: 448px; display: grid; gap: 6px"><sc-for list="{{ sonidos }}" as="s" hint-placeholder-count="11"><button type="button" onClick="{{ s.pon }}" style="{{ s.box }}"><span>{{ s.nombre }}</span><span style="font: 600 15px/1 'Barlow Semi Condensed', sans-serif">{{ s.clase }}</span></button></sc-for></div>
+
+<sc-for list="{{ ruedas }}" as="r" hint-placeholder-count="2"><button type="button" aria-label="{{ r.aria }}" onPointerDown="{{ r.toma }}" style="{{ r.box }}"><span style="{{ r.raya }}"></span></button><div class="l" style="{{ r.lab }}">{{ r.aria }}</div></sc-for>
+<sc-for list="{{ teclas }}" as="t" hint-placeholder-count="61"><button type="button" aria-label="{{ t.aria }}" onPointerDown="{{ t.baja }}" onPointerEnter="{{ t.pasa }}" style="{{ t.box }}"></button></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+const T = window.AlebrijeDatos;
+const { C, perilla } = T;
+const perillas = [perilla('Corte 1', 800, 262, 152, 'Filtro 1', 0.62, C.sol), perilla('Corte 2', 640, 448, 116, 'Filtro 2', 0.4, C.sol), perilla('Corte 3', 960, 448, 116, 'Filtro 3', 0.78, C.sol)];
+const NOMB = ['Ataque', 'Caída', 'Sostén', 'Final', 'Vibrato', 'Deslizar', 'Coro', 'Eco'];
+[.1, .45, .7, .5, .25, .1, .4, .35].forEach((v, i) => { T.V0[NOMB[i]] = v; }); T.V0['Tono'] = 0.5; T.V0['Vibra'] = 0.2;
+const SON = [['Dragón de copal', 'Colchón'], ['Bajo de obsidiana', 'Bajo'], ['Colibrí con cuernos', 'Arpegio'], ['Ocho colas', 'Secuencia'], ['Grito pintado', 'Efecto'], ['Grana cochinilla', 'Líder'], ['Coyote con alas', 'Bajo'], ['Lluvia de puntos', 'Textura'], ['Flor de istmo', 'Metales'], ['Gubia caliente', 'Líder'], ['Iguana que gira', 'Secuencia']];
+const teclas = []; let b = 0; for (let n = 0; n < 61; n++) { const m = n % 12, negra = [1, 3, 6, 8, 10].includes(m); teclas.push({ n, negra, x: 172 + b * 39.1 - (negra ? 12 : 0), aria: ['Do', 'Do sostenido', 'Re', 'Re sostenido', 'Mi', 'Fa', 'Fa sostenido', 'Sol', 'Sol sostenido', 'La', 'La sostenido', 'Si'][m] + ' ' + (Math.floor(n / 12) + 1) }); if (!negra) b++; }
+teclas.sort((p, q) => p.negra - q.negra);
+const rot = (texto, x, y, w, f) => ({ texto, box: `left:${x - w / 2}px;top:${y}px;width:${w}px;color:#FFF6E6;font:${f}` });
+const PIX = "400 19px/1 Chango,sans-serif", SEM = "600 15px/1 'Barlow Semi Condensed',sans-serif";
+const rotulos = [['Filtro 1', 800, 356], ['Filtro 2', 640, 520], ['Filtro 3', 960, 520]].map((r) => rot(r[0], r[1], r[2], 112, '400 18px/28px Chango,sans-serif;background:#160A1E;border-radius:14px'));
+const rotulos2 = NOMB.map((n, i) => rot(n, 556 + i * 70, 678, 70, SEM));
+const tela = Array.from({ length: 12 }, (_, i) => { const R = 14 + i * 27; return { d: `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0`, c: ['#FFC21A', '#FF4F97', '#12C9C0', '#FFF6E6', '#FF9436'][i % 5] }; });
+class Component extends DCLogic {
+  state = { v: { ...T.V0 }, modo: 2, son: 0, x: 0.64, y: 0.6, nota: null };
+  raiz = (el) => { this.el = el; };
+  pt(e) { const r = this.el.getBoundingClientRect(), s = r.width / 1600; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s, s }; }
+  toma(id, largo) { return (e) => { e.preventDefault(); this.mano = { id, y: e.clientY, v: this.state.v[id], largo }; }; }
+  teje(e) { const p = this.pt(e), l = (n) => Math.max(0, Math.min(1, n)); this.setState({ x: l((p.x - 36) / 448), y: l(1 - (p.y - 168) / 472) }); }
+  tomaTela = (e) => { e.preventDefault(); this.tejer = true; this.teje(e); };
+  mover = (e) => { if (this.tejer) return this.teje(e); if (!this.mano) return; const m = this.mano; this.setState({ v: { ...this.state.v, [m.id]: Math.max(0, Math.min(1, m.v + (m.y - e.clientY) / this.pt(e).s / m.largo)) } }); };
+  soltar = () => { this.tejer = false; this.baja = false; const v = this.mano && this.mano.id === 'Tono' ? { ...this.state.v, Tono: 0.5 } : this.state.v; this.mano = null; this.setState({ nota: null, v }); };
+  renderVals() {
+    const S = this.state;
+    return {
+      raiz: this.raiz, mover: this.mover, soltar: this.soltar, tomaTela: this.tomaTela, petalos: T.flor, tela, rotulos, rotulos2, greca: T.greca(),
+      telaX: Math.round(S.x * 100), telaY: Math.round(S.y * 100), arana: `translate(${-224 + Math.max(0.17, Math.min(0.83, S.x)) * 448} ${-236 + (1 - Math.max(0.18, Math.min(0.9, S.y))) * 472})`,
+      modos: ['Una voz', 'Unísono', 'Acordes'].map((texto, i) => ({ texto, pon: () => this.setState({ modo: i }), box: `border-radius:10px;font:700 18px/46px 'Barlow Semi Condensed',sans-serif;background:${S.modo === i ? '#FFC21A' : '#160A1E'};color:${S.modo === i ? '#160A1E' : '#FFF6E6'}` })),
+      sonidos: SON.map(([nombre, clase], i) => ({ nombre, clase, pon: () => this.setState({ son: i }), box: `display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 16px;border-radius:8px;font:400 20px/1 Chango,sans-serif;background:${S.son === i ? '#C4145F' : '#160A1E'};color:#FFF6E6` })),
+      perillas: perillas.map((k) => ({ ...T.ver(k, S.v[k.id]), aria: k.id, toma: this.toma(k.id, 200) })),
+      barras: NOMB.map((n, i) => ({ aria: n, toma: this.toma(n, 88), box: `position:absolute;left:${538 + i * 70}px;top:582px;width:36px;height:88px;border-radius:8px;overflow:hidden;touch-action:none;cursor:ns-resize;background:rgba(0,0,0,.45)`, lleno: `position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:${8 + S.v[n] * 80}px;border-top:8px solid #FFF6E6;background:repeating-linear-gradient(0deg,rgba(0,0,0,.36) 0 1.5px,transparent 1.5px 5px),${[C.sol, '#FF9436', '#FF8AB9', '#5FE3DB'][i % 4]}` })),
+      ruedas: ['Tono', 'Vibra'].map((n, i) => ({ aria: n, toma: this.toma(n, 180), box: `position:absolute;left:${24 + i * 70}px;top:716px;width:56px;height:236px;border-radius:12px;overflow:hidden;touch-action:none;cursor:ns-resize;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 3px,transparent 3px 9px),${i ? C.turq : C.naranja}`, raya: `position:absolute;left:4px;right:4px;height:18px;border-radius:5px;background:#FFF6E6;top:${(1 - S.v[n]) * 210 + 4}px`, lab: `left:${24 + i * 70}px;top:960px;width:56px;font-size:15px` })),
+      teclas: teclas.map((t) => ({ aria: t.aria, baja: (e) => { e.preventDefault(); if (e.currentTarget.hasPointerCapture && e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); this.baja = true; this.setState({ nota: t.n }); }, pasa: () => { if (this.baja) this.setState({ nota: t.n }); }, box: `position:absolute;box-sizing:border-box;touch-action:none;left:${t.x}px;top:716px;border-radius:0 0 8px 8px;` + (t.negra ? `width:25px;height:160px;border:2px solid #24102F;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1.5px,transparent 1.5px 5px),${S.nota === t.n ? C.sol : C.rosa}` : `width:38px;height:262px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),${S.nota === t.n ? C.sol : C.hilo}`) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

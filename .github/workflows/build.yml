@@ -1,0 +1,58 @@
+name: Alebrije
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, nombre: Mac, args: '-G Xcode "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"' }
+          - { os: windows-2022, nombre: Windows, args: '-A x64' }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          cmake -S . -B build ${{ matrix.args }}
+          cmake --build build --config Release --parallel 4
+      - name: Pruebas
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: pluginval en Mac
+        if: runner.os == 'macOS'
+        run: |
+          curl -sSLo pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip && unzip -oq pv.zip -d pv
+          pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --validate "$PWD/build/Alebrije_artefacts/Release/VST3/Alebrije Modular.vst3"
+      - name: pluginval en Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip -DestinationPath pv
+          $p = Start-Process -FilePath pv/pluginval.exe -ArgumentList '--strictness-level 10 --validate-in-process --validate "build/Alebrije_artefacts/Release/VST3/Alebrije Modular.vst3"' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
+          Get-Content pv.log -Tail 40
+          exit $p.ExitCode
+      - name: Instalador de Mac
+        if: runner.os == 'macOS'
+        run: |
+          bash ./hacer-instalador.sh
+          sudo installer -pkg Alebrije-Instalador-Mac.pkg -target /
+          for b in "/Library/Audio/Plug-Ins/VST3/Alebrije Modular.vst3" "/Library/Audio/Plug-Ins/Components/Alebrije Modular.component" "/Applications/Alebrije Modular.app"; do codesign --verify --deep "$b"; lipo -archs "$b/Contents/MacOS/Alebrije Modular"; done
+          mkdir salida && cp Alebrije-Instalador-Mac.pkg salida/
+      - name: Validar AU
+        if: runner.os == 'macOS'
+        run: |
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Aleb NWav
+      - name: Paquete de Windows
+        if: runner.os == 'Windows'
+        run: |
+          mkdir salida && cp -R "build/Alebrije_artefacts/Release/VST3/Alebrije Modular.vst3" salida/ && cp "build/Alebrije_artefacts/Release/Standalone/Alebrije Modular.exe" salida/ && cp LEEME-Windows.txt salida/LEEME.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Alebrije-${{ matrix.nombre }}
+          path: salida

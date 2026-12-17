@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alebrije Modular, módulos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./alebrije.css">
+<script src="./alebrije.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Chango&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFF6E6}a:hover{color:#FFC21A}
+button{font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFC21A;outline-offset:2px}
+</style>
+</helmet>
+<div onPointerMove="{{ mover }}" onPointerUp="{{ soltar }}" onPointerLeave="{{ soltar }}" ref="{{ raiz }}" style="position: relative; width: 1600px; height: 1000px; overflow: hidden; background: #24102F; color: #FFF6E6; font-family: 'Barlow Semi Condensed', sans-serif; user-select: none">
+
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true" style="position: absolute; inset: 0">
+<sc-for list="{{ melena }}" as="p" hint-placeholder-count="28"><g transform="{{ p.t }}"><path d="{{ p.d }}" fill="{{ p.c }}"></path><path d="{{ p.r }}" fill="none" stroke="{{ p.h }}" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 13"></path></g></sc-for>
+<g><path d="M640 470C560 470 516 420 520 372C580 380 650 400 700 440Z" fill="#12A5A0"></path><path d="M960 470C1040 470 1084 420 1080 372C1020 380 950 400 900 440Z" fill="#12A5A0"></path><path d="M640 452C590 446 552 420 544 394C590 400 640 416 672 440Z" fill="#FFC21A"></path><path d="M960 452C1010 446 1048 420 1056 394C1010 400 960 416 928 440Z" fill="#FFC21A"></path></g>
+<ellipse cx="800" cy="592" rx="240" ry="188" fill="#C4145F"></ellipse>
+<g fill="none" stroke-linecap="round"><ellipse cx="800" cy="592" rx="228" ry="176" stroke="#FFC21A" stroke-width="9" stroke-dasharray="0 17"></ellipse></g>
+<g fill="#FFF6E6"><ellipse cx="696" cy="562" rx="82" ry="72"></ellipse><ellipse cx="904" cy="562" rx="82" ry="72"></ellipse></g>
+<g fill="none" stroke="#160A1E" stroke-width="7" stroke-linecap="round"><path d="M618 560C630 470 762 470 776 560" stroke-dasharray="0 13"></path><path d="M824 560C838 470 970 470 982 560" stroke-dasharray="0 13"></path></g>
+<path d="M800 494L816 526L800 558L784 526Z" fill="#FFC21A"></path><path d="M800 508L808 526L800 544L792 526Z" fill="#5B2E9E"></path>
+<ellipse cx="800" cy="862" rx="214" ry="122" fill="#F58220"></ellipse>
+<g fill="none" stroke-linecap="round"><ellipse cx="800" cy="862" rx="203" ry="111" stroke="#5B2E9E" stroke-width="9" stroke-dasharray="0 17"></ellipse></g>
+<path d="M672 896H928C926 946 876 968 800 968S674 946 672 896Z" fill="#160A1E"></path>
+<path d="M676 896l13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17 13 17 13-17z" fill="#FFF6E6"></path>
+<path d="{{ greca }}" stroke="#12A5A0" stroke-width="5" fill="none"></path><path d="M6 75H1600" stroke="#FF4F97" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 32"></path>
+</svg>
+
+<h1 style="position: absolute; left: 20px; top: 8px; margin: 0; font: 400 33px/1 Chango, sans-serif; color: #FFC21A">Alebrije Modular</h1><div style="position: absolute; left: 22px; top: 43px; font: 700 16px/1 'Barlow Semi Condensed', sans-serif">by Natural Waves</div>
+<div style="position: absolute; left: 560px; top: 8px; width: 480px; height: 46px; display: flex; align-items: center; justify-content: space-between; background: #FFF6E6; color: #24102F; border-radius: 10px">
+<button type="button" aria-label="Sonido anterior" onClick="{{ antes }}" style="width: 52px; height: 46px; font: 400 25px/1 Chango,sans-serif">&lt;</button>
+<span style="font: 400 24px/1 Chango,sans-serif">{{ preset }}</span>
+<button type="button" aria-label="Sonido siguiente" onClick="{{ sigue }}" style="width: 52px; height: 46px; font: 400 25px/1 Chango,sans-serif">&gt;</button>
+</div>
+<button type="button" onClick="{{ esconder }}" style="position: absolute; left: 1056px; top: 8px; height: 46px; width: 136px; border: 2px dashed #FFF6E6; border-radius: 10px; font: 700 16px/1 'Barlow Semi Condensed', sans-serif">{{ textoCables }}</button>
+<nav style="position: absolute; right: 20px; top: 8px; display: flex; gap: 6px; font: 700 17px/46px 'Barlow Semi Condensed', sans-serif">
+<a href="Main.dc.html" aria-current="page" style="padding: 0 18px; background: #C4145F; border-radius: 10px; text-decoration: none">Módulos</a>
+<a href="Secuencia.dc.html" style="padding: 0 14px; background: #160A1E; border-radius: 10px; text-decoration: none">Secuencia y efectos</a>
+<a href="Tocar.dc.html" style="padding: 0 14px; background: #160A1E; border-radius: 10px; text-decoration: none">Tocar</a>
+</nav>
+
+<sc-for list="{{ paneles }}" as="p" hint-placeholder-count="13"><div class="p" style="{{ p.box }}"><i style="{{ p.orilla }}"></i><b style="{{ p.letra }}">{{ p.nombre }}</b></div></sc-for>
+<sc-for list="{{ textos }}" as="t" hint-placeholder-count="20"><div class="l" style="{{ t.box }}">{{ t.texto }}</div></sc-for>
+<sc-for list="{{ tipos }}" as="t" hint-placeholder-count="12"><button type="button" onClick="{{ t.cambia }}" style="{{ t.box }}">{{ t.texto }}</button></sc-for>
+<sc-for list="{{ ojos }}" as="o" hint-placeholder-count="8"><div style="{{ o.box }}"></div></sc-for>
+<sc-for list="{{ perillas }}" as="k" hint-placeholder-count="70"><button type="button" class="k" aria-label="{{ k.aria }}" onPointerDown="{{ k.toma }}" style="{{ k.box }}"><span style="{{ k.disco }}"><em style="{{ k.raya }}"></em></span></button><div class="l" style="{{ k.lab }}"><span style="display: block; width: 120px">{{ k.label }}</span></div></sc-for>
+<sc-for list="{{ barras }}" as="b" hint-placeholder-count="32"><button type="button" class="s" aria-label="{{ b.aria }}" onPointerDown="{{ b.toma }}" style="{{ b.box }}"><span style="{{ b.lleno }}"></span><em style="{{ b.tope }}"></em></button></sc-for>
+<sc-for list="{{ jacks }}" as="j" hint-placeholder-count="110"><button type="button" class="j" aria-label="{{ j.aria }}" onPointerDown="{{ j.toma }}" style="{{ j.box }}"></button><sc-if value="{{ j.onda }}" hint-placeholder-val="{{ false }}"><svg class="l" style="{{ j.glifo }}" width="18" height="13" viewBox="0 0 16 12" aria-hidden="true"><path d="{{ j.onda }}" fill="none" stroke="currentColor" stroke-width="2"></path></svg></sc-if><div class="l" style="{{ j.lab }}"><span style="display: block; width: 80px">{{ j.label }}</span></div></sc-for>
+
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<sc-for list="{{ cables }}" as="c" hint-placeholder-count="14"><g fill="none" stroke-linecap="round"><path d="{{ c.d }}" transform="translate(3 7)" stroke="#000" stroke-opacity=".35" stroke-width="9"></path><path d="{{ c.d }}" stroke="#160A1E" stroke-width="11"></path><path d="{{ c.d }}" stroke="{{ c.color }}" stroke-width="8"></path><path d="{{ c.d }}" stroke="{{ c.vuelta }}" stroke-opacity=".6" stroke-width="5" stroke-linecap="butt" stroke-dasharray="3 6"></path></g><circle cx="{{ c.x1 }}" cy="{{ c.y1 }}" r="7" fill="{{ c.color }}" stroke="#160A1E" stroke-width="2"></circle><circle cx="{{ c.x2 }}" cy="{{ c.y2 }}" r="7" fill="{{ c.color }}" stroke="#160A1E" stroke-width="2"></circle></sc-for>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+const T = window.AlebrijeDatos;
+const { C, perilla, jack, panel, barra, ondas } = T;
+const COLORES = ['#FFC21A', '#12C9C0', '#FF4F97', '#FF9436', '#7BD65A', '#B68CFF', '#FFF6E6'];
+const paneles = [], perillas = [], jacks = [], barras = [], textos = [], tipos = [];
+const tx = (texto, x, y, w, fg, extra) => textos.push({ texto, box: `left:${x - w / 2}px;top:${y}px;width:${w}px;color:${fg};${extra || ''}` });
+const tipo = (id, x, y, w, ops, i) => tipos.push({ id, x, y, w, ops, i });
+
+[[C.morado, C.hilo, C.sol], [C.naranja, C.hueco, C.hilo], [C.turq, C.hueco, C.hilo]].forEach(([bg, fg, hilo], g) => {
+  const x = 20 + g * 524, y = 96, n = g * 3;
+  paneles.push(panel('o' + g, `Osciladores ${n + 1} a ${n + 3}`, x, y, 512, 262, bg, fg));
+  perillas.push(perilla('afinar' + g, x + 62, y + 90, 68, 'Afinar los tres', 0.5, hilo, fg), perilla('ancho' + g, x + 62, y + 166, 36, 'Ancho', 0.4, hilo, fg));
+  jacks.push(jack('nota ' + (g + 1), x + 42, y + 222, false, 'Nota', fg), jack('mod grupo ' + (g + 1), x + 82, y + 222, false, 'Mod', fg));
+  [0, 1, 2].forEach((j) => {
+    const o = n + j + 1, cx = x + 178 + j * 124;
+    perillas.push(perilla('tono' + o, cx, y + 84, 68, 'Tono ' + o, [0.5, 0.52, 0.25, 0.5, 0.75, 0.48, 0.5, 0.3, 0.62][o - 1], hilo, fg), perilla('fino' + o, cx - 34, y + 160, 36, 'Fino', 0.45 + o * 0.02, hilo, fg));
+    jacks.push(jack('mod osc ' + o, cx + 40, y + 160, false, 'Mod', fg));
+    tipo('pie' + o, cx - 14, y + 151, 38, ["32'", "16'", "8'", "4'", "2'"], [2, 2, 1, 2, 3, 2, 2, 1, 2][o - 1]);
+    Object.keys(ondas).forEach((k, i) => jacks.push(jack(`osc ${o} ${k}`, cx - 42 + i * 28, y + 222, true, '', fg, ondas[k])));
+  });
+});
+
+paneles.push(panel('mez', 'Mezclador', 20, 370, 480, 300, C.sol, C.hueco, C.rosa));
+for (let i = 0; i < 16; i++) {
+  const r = Math.floor(i / 8), cx = 54 + (i % 8) * 51 + (i % 8 > 3 ? 8 : 0), y = 428 + r * 126;
+  perillas.push(perilla('canal ' + (i + 1), cx, y, 42, '' + (i + 1), [0.8, 0.7, 0.6, 0, 0.45, 0.7, 0, 0, 0.8, 0.55, 0, 0, 0.3, 0, 0, 0][i], C.rosa, C.hueco));
+  jacks.push(jack('canal ' + (i + 1), cx - 12, y + 52, false, 'E', C.hueco), jack('volumen ' + (i + 1), cx + 12, y + 52, false, 'M', C.hueco));
+}
+tx('E entrada    M modulación', 372, 381, 200, C.hueco, 'white-space:pre');
+['A', 'B', 'C', 'D'].forEach((s, i) => jacks.push(jack('suma ' + s, 472, 416 + Math.floor(i / 2) * 126 + (i % 2) * 48, true, 'Suma ' + s, C.hueco)));
+
+paneles.push(panel('env', 'Seis envolventes', 1100, 370, 480, 300, C.verde, C.hilo, C.sol));
+for (let e = 0; e < 6; e++) {
+  const cx = 1142 + e * 79;
+  [0, 1, 2, 3].forEach((s) => { barras.push(barra(`Envolvente ${e + 1} ${'ADSR'[s]}`, cx - 27 + s * 18, 432, 130, [[.05, .45, .6, .4], [.3, .6, .4, .55], [.02, .25, 0, .2], [.7, .5, .8, .7], [.1, .35, .5, .3], [.5, .2, .9, .65]][e][s], [C.sol, '#FF9436', '#FF8AB9', '#5FE3DB'][s])); tx('ADSR'[s], cx - 27 + s * 18, 567, 16, C.hilo); });
+  tx('' + (e + 1), cx, 404, 40, C.hilo, "font:400 18px/1 Chango,sans-serif");
+  jacks.push(jack('disparo ' + (e + 1), cx - 18, 610, false, 'Disp', C.hilo), jack('envolvente ' + (e + 1), cx + 18, 610, true, 'Sale', C.hilo));
+}
+
+const col = (id, nombre, x, w, bg, fg, hilo, gr, ch, js) => {
+  paneles.push(panel(id, nombre, x, 682, w, 300, bg, fg)); const cx = x + w / 2;
+  perillas.push(perilla(id + gr[0], cx, 760, 68, gr[0], gr[1], hilo, fg));
+  ch.forEach((c, i) => perillas.push(perilla(id + c[0], cx + (ch.length === 1 ? 0 : (i ? 26 : -26)), 840, 38, c[0], c[1], hilo, fg)));
+  js.forEach((j, i) => jacks.push(jack(nombre.toLowerCase() + ' ' + j[0], cx + (i % 2 ? 25 : -25), 894 + Math.floor(i / 2) * 44, j[1], j[0], fg, j[2])));
+};
+const four = [['', 1, ondas.sierra], ['', 1, ondas.tri], ['', 1, ondas.cuad], ['', 1, ondas.seno]];
+col('lfo1', 'LFO 1', 20, 114, C.turq, C.hueco, C.hilo, ['Velocidad', 0.35], [['Retardo', 0.1], ['Forma', 0.5]], four);
+col('lfo2', 'LFO 2', 142, 114, C.turq, C.hueco, C.hilo, ['Velocidad', 0.7], [['Retardo', 0], ['Forma', 0.5]], four);
+col('rui', 'Ruido', 264, 114, C.morado, C.hilo, C.sol, ['Color', 0.4], [['Graves', 0.7], ['Agudos', 0.3]], [['Blanco', 1], ['Rosa', 1], ['Bajos', 1], ['Altos', 1]]);
+col('azar', 'Azar', 386, 114, C.naranja, C.hueco, C.hilo, ['Velocidad', 0.5], [['Suave 1', 0.2], ['Suave 2', 0.6]], [['Ent 1', 0], ['Sale 1', 1], ['Ent 2', 0], ['Sale 2', 1]]);
+
+paneles.push(panel('sal', 'Salida', 1100, 682, 184, 300, C.sol, C.hueco, C.rosa));
+[0, 1].forEach((i) => {
+  const cx = 1148 + i * 88; perillas.push(perilla('volumen salida ' + (i + 1), cx, 752, 64, 'Volumen ' + (i + 1), 0.75 - i * 0.15, C.rosa, C.hueco));
+  [0, 1, 2, 3].forEach((s) => { barras.push(barra(`Salida ${i + 1} ${'ADSR'[s]}`, cx - 27 + s * 18, 812, 92, [[.04, .4, .75, .4], [.2, .5, .6, .6]][i][s], C.rosa)); tx('ADSR'[s], cx - 27 + s * 18, 908, 16, C.hueco); });
+  jacks.push(jack('salida ' + (i + 1), cx - 18, 944, false, 'Ent', C.hueco), jack('mod salida ' + (i + 1), cx + 18, 944, false, 'Mod', C.hueco));
+});
+col('voz', 'Vocal', 1292, 90, C.rosa, C.hilo, C.sol, ['Boca', 0.3], [['Fuerza', 0.6]], [['Ent', 0], ['Sale', 1], ['Mod', 0]]);
+col('ani', 'Anillo', 1391, 90, C.morado, C.hilo, C.sol, ['Mezcla', 0.5], [['Nivel', 0.6]], [['Ent 1', 0], ['Ent 2', 0], ['Sale', 1]]);
+col('cor', 'Corre', 1490, 90, C.turq, C.hueco, C.hilo, ['Hertz', 0.55], [['Mezcla', 0.5]], [['Ent', 0], ['Mod', 0], ['Sube', 1], ['Baja', 1]]);
+
+const FILTROS = ['Graves 24', 'Agudos 24', 'Banda 24', 'Multi 12'];
+const CH = "font:400 18px/1 Chango,sans-serif";
+[1, 2].forEach((f) => {
+  const s = f === 1 ? -1 : 1, cx = 800 + s * 104;
+  tx('Filtro ' + f, cx, 462, 130, C.hilo, CH);
+  perillas.push(perilla('Corte del filtro ' + f, cx, 562, 112, '', f === 1 ? 0.62 : 0.4, f === 1 ? C.turq : C.morado), perilla('res' + f, cx - 33, 688, 42, 'Resonancia', f === 1 ? 0.5 : 0.3, C.sol), perilla('env' + f, cx + 33, 688, 42, 'Modulación', 0.6, C.sol));
+  tipo('f' + f, cx, 640, 92, FILTROS, f === 1 ? 0 : 2);
+  jacks.push(jack(`filtro ${f} audio`, 800 + s * 206, 560, false, 'Entra'), jack(`filtro ${f} mod`, 800 + s * 200, 616, false, 'Mod'), jack('filtro ' + f, 800 + s * 22, 616, true, 'Sale'));
+});
+tx('Filtro 3', 800, 743, 104, C.hueco, "font:400 16px/22px Chango,sans-serif;background:#F58220;border-radius:8px");
+perillas.push(perilla('Corte del filtro 3', 800, 818, 100, '', 0.78, C.hilo), perilla('res3', 702, 826, 44, 'Resonancia', 0.3, C.hilo, C.hueco), perilla('env3', 898, 826, 44, 'Modulación', 0.5, C.hilo, C.hueco));
+tipo('f3', 800, 872, 92, FILTROS, 1);
+jacks.push(jack('filtro 3 audio', 742, 926, false, 'Entra'), jack('filtro 3 mod', 800, 926, false, 'Mod'), jack('filtro 3', 858, 926, true, 'Sale'));
+
+const POS = {}; jacks.forEach((j) => { POS[(j.sale ? 'S ' : 'E ') + j.id] = j; j.key = (j.sale ? 'S ' : 'E ') + j.id; });
+const INICIO = [['S osc 1 sierra', 'E canal 1'], ['S osc 2 sierra', 'E canal 2'], ['S osc 4 cuad', 'E canal 3'], ['S ruido Blanco', 'E canal 5'], ['S osc 3 seno', 'E canal 6'], ['S suma A', 'E filtro 1 audio'], ['S suma C', 'E filtro 3 audio'], ['S envolvente 1', 'E filtro 2 mod'], ['S filtro 1', 'E salida 1'], ['S filtro 3', 'E salida 2'], ['S azar Sale 1', 'E filtro 3 mod'], ['S anillo Sale', 'E filtro 2 audio'], ['S osc 5 seno', 'E mod osc 7']].map((c, i) => ({ a: c[0], b: c[1], color: COLORES[i % 7] }));
+const SONIDOS = ['Dragón de copal', 'Bajo de obsidiana', 'Colibrí con cuernos', 'Ocho colas', 'Grito pintado'];
+
+class Component extends DCLogic {
+  state = { v: { ...T.V0 }, cables: INICIO, tira: null, sel: {}, n: 0, ver: true };
+  raiz = (el) => { this.el = el; };
+  punto(e) { const r = this.el.getBoundingClientRect(), s = r.width / 1600; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s, s }; }
+  toma(id, largo) { return (e) => { e.preventDefault(); this.mano = { id, y: e.clientY, v: this.state.v[id], largo }; }; }
+  tomaJack(j) {
+    return (e) => {
+      e.preventDefault();
+      if (e.currentTarget.hasPointerCapture && e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+      const ya = !j.sale && this.state.cables.find((c) => c.b === j.key);
+      if (ya) this.setState({ cables: this.state.cables.filter((c) => c !== ya), tira: { de: ya.a, color: ya.color, x: j.x, y: j.y } });
+      else this.setState({ tira: { de: j.key, color: COLORES[this.state.cables.length % 7], x: j.x, y: j.y } });
+    };
+  }
+  mover = (e) => {
+    if (this.mano) { const m = this.mano, p = this.punto(e), v = Math.max(0, Math.min(1, m.v + (m.y - e.clientY) / p.s / m.largo)); this.setState({ v: { ...this.state.v, [m.id]: v } }); }
+    else if (this.state.tira) { const p = this.punto(e); this.setState({ tira: { ...this.state.tira, x: p.x, y: p.y } }); }
+  };
+  soltar = () => {
+    this.mano = null; const t = this.state.tira; if (!t) return;
+    const sale = t.de[0] === 'S', j = jacks.find((q) => !!q.sale !== sale && Math.hypot(q.x - t.x, q.y - t.y) < 18);
+    const cables = j ? [...this.state.cables.filter((c) => c.b !== (sale ? j.key : t.de)), { a: sale ? t.de : j.key, b: sale ? j.key : t.de, color: t.color }] : this.state.cables;
+    this.setState({ cables, tira: null });
+  };
+  renderVals() {
+    const S = this.state, hilo = (a, b, color) => ({ d: T.cable(a, b), color, vuelta: color === '#FFF6E6' ? '#C4145F' : '#fff', x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    const cables = S.ver ? S.cables.map((c) => hilo(POS[c.a], POS[c.b], c.color)) : [];
+    if (S.tira) cables.push(hilo(POS[S.tira.de], S.tira, S.tira.color));
+    return {
+      raiz: this.raiz, mover: this.mover, soltar: this.soltar, paneles, textos, melena: T.melena, cables,
+      greca: T.greca(),
+      perillas: perillas.map((k) => ({ ...T.ver(k, S.v[k.id]), toma: this.toma(k.id, 200) })),
+      barras: barras.map((b) => ({ ...T.verBarra(b, S.v[b.id]), toma: this.toma(b.id, b.h) })),
+      jacks: jacks.map((j) => ({ ...j, toma: this.tomaJack(j) })),
+      tipos: tipos.map((t) => { const i = S.sel[t.id] ?? t.i; return { texto: t.ops[i], box: `position:absolute;left:${t.x - (t.w > 60 ? t.w / 2 : 0)}px;top:${t.y}px;width:${t.w}px;height:22px;border-radius:5px;background:#160A1E;color:#FFF6E6;font:600 13px/22px 'Barlow Semi Condensed',sans-serif`, cambia: () => this.setState({ sel: { ...S.sel, [t.id]: (i + 1) % t.ops.length } }) }; }),
+      ojos: Array.from({ length: 9 }, (_, i) => ({ box: `position:absolute;left:${800 + (i - 4) * 19 - 6}px;top:${438 - 12 + Math.abs(i - 4) * 2}px;width:13px;height:13px;border-radius:50%;box-sizing:border-box;border:2px solid #160A1E;background:${i < 6 ? '#7BFF6A' : '#160A1E'}` })),
+      preset: SONIDOS[S.n], antes: () => this.setState({ n: (S.n + 4) % 5 }), sigue: () => this.setState({ n: (S.n + 1) % 5 }),
+      esconder: () => this.setState({ ver: !S.ver }), textoCables: S.ver ? 'Ocultar cables' : 'Mostrar cables',
+    };
+  }
+}
+</script>
+</body>
+</html>
