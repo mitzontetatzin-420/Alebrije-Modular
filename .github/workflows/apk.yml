@@ -2,6 +2,7 @@ name: Alebrije Android
 on:
   push: { paths: ['android/**', 'Source/**', 'Recursos/**', '.github/workflows/apk.yml'] }
   workflow_dispatch: {}
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -33,3 +34,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: Pruebas-emulador, path: /tmp/fotos }
+      - name: Capturas a una rama
+        if: always()
+        run: |
+          cat /tmp/fotos/*.txt || true
+          cd /tmp/fotos && for f in *.png; do convert "$f" -resize 1200x "${f%.png}.jpg" && rm "$f"; done; git init -q -b capturas && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "Capturas [skip ci]" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} capturas
