@@ -1,5 +1,7 @@
 name: Alebrije
-on: [push, workflow_dispatch]
+on:
+  push: { paths-ignore: ['android/**', 'docs/**', '.github/workflows/apk.yml'] }
+  workflow_dispatch: {}
 permissions:
   contents: read
 jobs:

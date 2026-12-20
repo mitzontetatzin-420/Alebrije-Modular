@@ -1,0 +1,35 @@
+name: Alebrije Android
+on:
+  push: { paths: ['android/**', 'Source/**', 'Recursos/**', '.github/workflows/apk.yml'] }
+  workflow_dispatch: {}
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE.git JUCE
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Construir
+        run: |
+          keytool -genkeypair -keystore android/prueba.keystore -storetype JKS -alias nw -keyalg RSA -keysize 2048 -validity 10000 -storepass naturalwaves -keypass naturalwaves -dname 'CN=Natural Waves, C=MX'
+          cd android/Builds/Android
+          sed -i 's/JavaLanguageVersion.of(8)/JavaLanguageVersion.of(17)/' app/build.gradle
+          rm -f local.properties
+          gradle --no-daemon assemble 2>&1 | tee /tmp/b.log | grep -vE "^\s*$" | tail -80; test ${PIPESTATUS[0]} = 0
+          mkdir -p /tmp/sal; cp $(find app/build/outputs/apk -name "*.apk" | head -1) /tmp/sal/Alebrije-Modular.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $BT/apksigner verify --print-certs /tmp/sal/*.apk | head -3; $BT/aapt2 dump badging /tmp/sal/*.apk | head -8; ls -la /tmp/sal
+      - uses: actions/upload-artifact@v4
+        with: { name: Alebrije-Android, path: /tmp/sal/Alebrije-Modular.apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with: { api-level: 34, target: default, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash android/prueba-emulador.sh }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Pruebas-emulador, path: /tmp/fotos }

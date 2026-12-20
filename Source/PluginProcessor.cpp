@@ -3,6 +3,9 @@
 using namespace ale;
 AleProcessor::AleProcessor() : AudioProcessor(BusesProperties().withInput("Audio externo", juce::AudioChannelSet::stereo(), false).withOutput("Principal", juce::AudioChannelSet::stereo(), true)) {
   auto& R = reg(); for (size_t i = 0; i < R.params.size(); ++i) { auto* p = new ParamAle(R.params[i], (int)i); ps.push_back(p); addParameter(p); } carga(fabrica(0), false);
+ #if JUCE_ANDROID || JUCE_IOS
+  motor.sobre = 1;  // en el celular, sin sobremuestreo para que alcance el procesador
+ #endif
 }
 bool AleProcessor::isBusesLayoutSupported(const BusesLayout& l) const { if (l.getMainOutputChannelSet() != juce::AudioChannelSet::stereo()) return false; const auto e = l.getMainInputChannelSet(); return e.isDisabled() || e == juce::AudioChannelSet::stereo() || e == juce::AudioChannelSet::mono(); }
 void AleProcessor::prepareToPlay(double sr, int bl) { entrada.assign((size_t)juce::jmax(bl, 8192), 0.f); for (size_t i = 0; i < ps.size(); ++i) motor.v[i] = ps[i]->get(); motor.prepara(sr); setLatencySamples(sr > 80000 ? 0 : 12); }

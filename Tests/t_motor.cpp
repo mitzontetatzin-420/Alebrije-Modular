@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+#include <memory>
 #include <chrono>
 #include <complex>
 #include <cmath>
@@ -6,7 +7,7 @@
 #include <fstream>
 #include "motor/Motor.h"
 using namespace ale;
-struct M { Motor m; M(const Parche& p, double fs = 48000) { for (size_t i = 0; i < p.v.size(); ++i) m.v[i] = p.v[i]; for (auto& c : p.cables) m.cantidad(c.e, c.cant); m.prepara(fs); m.pon(planea(p.cables)); float a[512], b[512]; m.corre(a, b, 512); } 
+struct M { std::unique_ptr<Motor> pm = std::make_unique<Motor>(); Motor& m = *pm; M(const Parche& p, double fs = 48000) { for (size_t i = 0; i < p.v.size(); ++i) m.v[i] = p.v[i]; for (auto& c : p.cables) m.cantidad(c.e, c.cant); m.prepara(fs); m.pon(planea(p.cables)); float a[512], b[512]; m.corre(a, b, 512); } 
   std::vector<float> toca(int n) { std::vector<float> l((size_t)n), r((size_t)n); m.corre(l.data(), r.data(), n); der = r; return l; } std::vector<float> der; };
 static Parche base() { Parche p = vacio(); p.v[(size_t)reg().p("deriva")] = 0; p.v[(size_t)reg().p("dinamica")] = 0; auto r = [&](const char* i, float x) { p.v[(size_t)reg().p(i)] = reg().params[(size_t)reg().p(i)].norm(x); }; r("salida1.s", 1); r("salida1.a", .001f); return p; }
 static void pon(Parche& p, const char* i, float x) { int k = reg().p(i); REQUIRE(k >= 0); p.v[(size_t)k] = reg().params[(size_t)k].norm(x); }

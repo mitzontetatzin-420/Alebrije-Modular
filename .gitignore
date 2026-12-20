@@ -2,3 +2,6 @@ build*/
 pkg/
 *.pkg
 build.log
+JUCE
+android/Builds/Android/local.properties
+android/*.keystore
