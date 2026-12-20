@@ -1,4 +1,7 @@
 #pragma once
+#ifdef ALE_PROJUCER
+#include <AppConfig.h>  // armado con Projucer (Android)
+#endif
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "Branding.h"
 #include "motor/Motor.h"
