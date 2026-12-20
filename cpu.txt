@@ -1,0 +1,4 @@
+200%cpu  74%user   0%nice  56%sys  37%idle   0%iow   4%irq   0%sirq  30%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2320 u0_a141      10 -10  13G 200M  89M S  103   8.0   0:03.74 mx.naturalwaves.alebrijemodular
+   21 root         20   0    0    0    0 S  0.0   0.0   0:00.00 [cpuhp/1]
