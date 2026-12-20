@@ -15,8 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
       - name: Construir
+        env: { FIRMA: '${{ secrets.FIRMA }}' }
         run: |
-          keytool -genkeypair -keystore android/prueba.keystore -storetype JKS -alias nw -keyalg RSA -keysize 2048 -validity 10000 -storepass naturalwaves -keypass naturalwaves -dname 'CN=Natural Waves, C=MX'
+          if [ -n "$FIRMA" ]; then echo "$FIRMA" | base64 -d > android/prueba.keystore; echo 'Firma fija'; fi
+          [ -f android/prueba.keystore ] ||keytool -genkeypair -keystore android/prueba.keystore -storetype JKS -alias nw -keyalg RSA -keysize 2048 -validity 10000 -storepass naturalwaves -keypass naturalwaves -dname 'CN=Natural Waves, C=MX'
           cd android/Builds/Android
           sed -i 's/JavaLanguageVersion.of(8)/JavaLanguageVersion.of(17)/' app/build.gradle
           rm -f local.properties
