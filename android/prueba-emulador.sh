@@ -2,7 +2,7 @@
 # Abre la app en el emulador, toca unas cosas y guarda capturas y el registro
 S=/tmp/fotos; mkdir -p $S; P=mx.naturalwaves.alebrijemodular
 foto(){ adb exec-out screencap -p > $S/$1.png; }
-adb install -r /tmp/sal/Alebrije-Modular.apk; adb shell settings put system accelerometer_rotation 0; adb logcat -c
+adb install -r /tmp/sal/Alebrije-Modular.apk; adb logcat -c
 adb shell am start -n $P/com.rmsl.juce.JuceActivity; sleep 12; foto 1-abre
 adb shell wm size > $S/pantalla.txt; adb shell wm density >> $S/pantalla.txt; adb shell dumpsys window | grep -E "mCurrentRotation|mStableInsets" | head -3 >> $S/pantalla.txt
 # medidas en pantalla: la vista completa se centra a lo alto
@@ -16,5 +16,5 @@ adb shell input tap $(px 640 30); sleep 3; foto 5-modulos
 adb shell input tap $(px 790 800); adb shell input tap $(px 790 800); sleep 2; foto 6-cerca
 adb shell input swipe $(px 790 800) $(px 500 800) 600; sleep 2; foto 7-mueve
 adb shell dumpsys gfxinfo $P | head -0; adb shell dumpsys meminfo $P | grep -E "TOTAL" | head -2 > $S/memoria.txt
-adb logcat -d > $S/todo.txt; grep -E "FATAL|AndroidRuntime|F DEBUG|signal 11|SIGSEGV|JUCE|alebrije" $S/todo.txt | tail -80 > $S/registro.txt; rm $S/todo.txt
+adb logcat -d -b events | grep -iE 'relaunch|destroy|finish|am_crash|am_proc_died|config' | tail -40 > $S/eventos.txt; adb logcat -d > $S/todo.txt; grep -E "FATAL|AndroidRuntime|F DEBUG|signal 11|SIGSEGV|JUCE|alebrije" $S/todo.txt | tail -80 > $S/registro.txt; rm $S/todo.txt
 pidof(){ adb shell pidof $P; }; echo "vivo: $(pidof)" >> $S/registro.txt

@@ -22,6 +22,8 @@ jobs:
           cd android/Builds/Android
           sed -i 's/JavaLanguageVersion.of(8)/JavaLanguageVersion.of(17)/' app/build.gradle
           rm -f local.properties
+          # que girar o cambiar de tamano no cierre la app (JUCE termina si se destruye la actividad)
+          sed -i 's/android:configChanges="[^"]*"/android:configChanges="keyboard|keyboardHidden|orientation|screenSize|navigation|smallestScreenSize|screenLayout|uiMode|density|fontScale|layoutDirection|colorMode|locale|touchscreen|mcc|mnc"/' app/src/main/AndroidManifest.xml; grep -o 'configChanges="[^"]*"' app/src/main/AndroidManifest.xml
           gradle --no-daemon assemble 2>&1 | tee /tmp/b.log | grep -vE "^\s*$" | tail -80; test ${PIPESTATUS[0]} = 0
           mkdir -p /tmp/sal; cp $(find app/build/outputs/apk -name "*.apk" | head -1) /tmp/sal/Alebrije-Modular.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $BT/apksigner verify --print-certs /tmp/sal/*.apk | head -3; $BT/aapt2 dump badging /tmp/sal/*.apk | head -8; ls -la /tmp/sal
@@ -40,4 +42,4 @@ jobs:
         if: always()
         run: |
           cat /tmp/fotos/*.txt || true
-          cd /tmp/fotos && for f in *.png; do convert "$f" -resize 1200x "${f%.png}.jpg" && rm "$f"; done; git init -q -b capturas && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "Capturas [skip ci]" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} capturas
+          ls -la /tmp/fotos; cd /tmp/fotos && git init -q -b capturas && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "Capturas [skip ci]" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} capturas
