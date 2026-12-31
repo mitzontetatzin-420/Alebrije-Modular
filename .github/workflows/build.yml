@@ -1,4 +1,4 @@
-name: Icpatl
+name: Hiperhilo
 on:
   push: { paths-ignore: ['*.md'] }
   workflow_dispatch: {}
@@ -31,30 +31,30 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           curl -sSLo pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip && unzip -oq pv.zip -d pv
-          pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --validate "$PWD/build/Icpatl_artefacts/Release/VST3/Icpatl.vst3"
+          pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --validate "$PWD/build/Hiperhilo_artefacts/Release/VST3/Hiperhilo.vst3"
       - name: pluginval en Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip -DestinationPath pv
-          $p = Start-Process -FilePath pv/pluginval.exe -ArgumentList '--strictness-level 10 --validate-in-process --validate "build/Icpatl_artefacts/Release/VST3/Icpatl.vst3"' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
+          $p = Start-Process -FilePath pv/pluginval.exe -ArgumentList '--strictness-level 10 --validate-in-process --validate "build/Hiperhilo_artefacts/Release/VST3/Hiperhilo.vst3"' -NoNewWindow -Wait -PassThru -RedirectStandardOutput pv.log
           Get-Content pv.log -Tail 40
           exit $p.ExitCode
       - name: Instalador de Mac
         if: runner.os == 'macOS'
         run: |
           bash ./hacer-instalador.sh
-          sudo installer -pkg Icpatl-Instalador-Mac.pkg -target /
-          for b in /Library/Audio/Plug-Ins/VST3/Icpatl.vst3 /Library/Audio/Plug-Ins/Components/Icpatl.component /Applications/Icpatl.app "/Applications/Icpatl Ojo.app"; do codesign --verify --deep "$b"; done
-          lipo -archs /Library/Audio/Plug-Ins/VST3/Icpatl.vst3/Contents/MacOS/Icpatl "/Applications/Icpatl Ojo.app/Contents/MacOS/Icpatl Ojo" || true
-          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "/Applications/Icpatl Ojo.app/Contents/Info.plist"
-          mkdir -p salida && cp Icpatl-Instalador-Mac.pkg salida/
+          sudo installer -pkg Hiperhilo-Instalador-Mac.pkg -target /
+          for b in /Library/Audio/Plug-Ins/VST3/Hiperhilo.vst3 /Library/Audio/Plug-Ins/Components/Hiperhilo.component /Applications/Hiperhilo.app "/Applications/Hiperhilo Ojo.app"; do codesign --verify --deep "$b"; done
+          lipo -archs /Library/Audio/Plug-Ins/VST3/Hiperhilo.vst3/Contents/MacOS/Hiperhilo "/Applications/Hiperhilo Ojo.app/Contents/MacOS/Hiperhilo Ojo" || true
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "/Applications/Hiperhilo Ojo.app/Contents/Info.plist"
+          mkdir -p salida && cp Hiperhilo-Instalador-Mac.pkg salida/
       - name: Validar AU
         if: runner.os == 'macOS'
         run: |
           killall -9 AudioComponentRegistrar || true
-          auval -v aumu Icpa NWav
+          auval -v aumu Hipr NWav
       - name: Instalador de Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -64,8 +64,8 @@ jobs:
       - name: Prender el Ojo con camara simulada
         continue-on-error: true
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then B="/Applications/Icpatl Ojo.app/Contents/MacOS/Icpatl Ojo"; else B="ojo/salida/Icpatl Ojo-win32-x64/Icpatl Ojo.exe"; fi
+          if [ "$RUNNER_OS" = macOS ]; then B="/Applications/Hiperhilo Ojo.app/Contents/MacOS/Hiperhilo Ojo"; else B="ojo/salida/Hiperhilo Ojo-win32-x64/Hiperhilo Ojo.exe"; fi
           OJO_PRUEBA=1 "$B" --desde-plugin --use-fake-device-for-media-stream --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader > ojo.log 2>&1 || true
           tail -20 ojo.log; grep -q 'detector listo' ojo.log && grep -q '^fps' ojo.log
       - uses: actions/upload-artifact@v4
-        with: { name: 'Icpatl-${{ matrix.nombre }}', path: salida }
+        with: { name: 'Hiperhilo-${{ matrix.nombre }}', path: salida }

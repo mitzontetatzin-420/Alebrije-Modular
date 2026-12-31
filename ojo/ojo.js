@@ -46,7 +46,7 @@ const HUESOS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10
 function pinta(img, w, h) {
   const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, e = Math.max(W / w, H / h), a = w * e, b = h * e, ox = (W - a) / 2, oy = (H - b) / 2;
   cx.save(); cx.translate(W, 0); cx.scale(-1, 1); cx.drawImage(img, ox, oy, a, b); cx.lineWidth = 4; cx.lineCap = 'round';
-  for (const { k, p } of dibujo) { cx.strokeStyle = k ? '#19d3b5' : '#ff5a36'; cx.beginPath(); for (const [i, j] of HUESOS) { cx.moveTo(ox + p[i].x * a, oy + p[i].y * b); cx.lineTo(ox + p[j].x * a, oy + p[j].y * b); } cx.stroke(); } cx.restore();
+  for (const { k, p } of dibujo) { cx.strokeStyle = k ? '#3d8bff' : '#ff4a1c'; cx.beginPath(); for (const [i, j] of HUESOS) { cx.moveTo(ox + p[i].x * a, oy + p[i].y * b); cx.lineTo(ox + p[j].x * a, oy + p[j].y * b); } cx.stroke(); } cx.restore();
 }
 async function abre(id) {
   const yo = ++turno; flujo?.getTracks().forEach(t => t.stop());

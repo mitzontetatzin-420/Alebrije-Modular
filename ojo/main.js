@@ -13,10 +13,10 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const salida = dgram.createSocket('udp4');
 function escucha() {
   const s = dgram.createSocket('udp4');
-  s.on('message', m => { if (m.toString() === 'icpatl') { ultimoLatido = Date.now(); visto = true; } });
+  s.on('message', m => { if (m.toString() === 'hiperhilo') { ultimoLatido = Date.now(); visto = true; } });
   s.on('error', () => s.close());
   s.bind(LATIDO, CASA);
-  // Si ningun Icpatl lo pide durante 12 segundos, se cierra solo
+  // Si ningun Hiperhilo lo pide durante 12 segundos, se cierra solo
   setInterval(() => { if ((visto || dePlugin) && Date.now() - ultimoLatido > 12000) app.quit(); }, 1000);
 }
 app.on('second-instance', () => { if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.show(); } });
@@ -34,7 +34,7 @@ app.whenReady().then(async () => {
   let permiso = true;
   if (process.platform === 'darwin' && !probando) permiso = await systemPreferences.askForMediaAccess('camera');
   escucha();
-  ventana = new BrowserWindow({ width: 420, height: 400, minWidth: 320, minHeight: 300, title: 'Icpatl Ojo', backgroundColor: '#120d0b', autoHideMenuBar: true, show: false, webPreferences: { preload: path.join(raiz, 'preload.js'), backgroundThrottling: false, contextIsolation: true, nodeIntegration: false } });
+  ventana = new BrowserWindow({ width: 420, height: 400, minWidth: 320, minHeight: 300, title: 'Hiperhilo Ojo', backgroundColor: '#050709', autoHideMenuBar: true, show: false, webPreferences: { preload: path.join(raiz, 'preload.js'), backgroundThrottling: false, contextIsolation: true, nodeIntegration: false } });
   ventana.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   ventana.once('ready-to-show', () => dePlugin ? ventana.showInactive() : ventana.show());
   if (probando) ventana.webContents.on('console-message', e => console.log(e.message));

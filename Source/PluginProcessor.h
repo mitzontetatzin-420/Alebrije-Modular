@@ -19,7 +19,7 @@ public:
   void prendeOjo(bool); bool ojoPedido() const { return pedido; } bool ojoVivo() const { return juce::Time::getMillisecondCounter() - ultimo.load() < 1200; } juce::String avisoOjo() const { return aviso; } static juce::File buscaOjo();
   void recibe(const float*, int);        // un paquete del Ojo
   icp::Mapa mapa() const { const juce::SpinLock::ScopedLockType l(csMapa); return mp; } void ponMapa(const icp::Mapa& m) { const juce::SpinLock::ScopedLockType l(csMapa); mp = m; }
-  juce::AudioProcessorValueTreeState ap; icp::Motor motor; icp::Manos manos; std::atomic<float> zoom{.75f}; juce::String nombrePose[4]; std::atomic<int> version{0};
+  juce::AudioProcessorValueTreeState ap; icp::Motor motor; icp::Manos manos; std::atomic<float> zoom{.9f}; juce::String nombrePose[4]; std::atomic<int> version{0};
   std::atomic<float> gestoVisto[icp::N_GESTOS]{}, modVisto[icp::N_PERILLAS]{};
 private:
   void timerCallback() override; void run() override; juce::ValueTree estado(); void aplica(const juce::ValueTree&); void lanza(); void guardaCalibracion();
