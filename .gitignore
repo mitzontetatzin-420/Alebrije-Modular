@@ -1,0 +1,7 @@
+build/
+pkg/
+salida/
+node_modules/
+*.task
+*.pkg
+.DS_Store

@@ -1,0 +1,25 @@
+#include "motor/Motor.h"
+#include <chrono>
+#include <cstdio>
+#include <memory>
+using namespace icp; static int malas = 0;
+#define PIDE(c, ...) do { if (!(c)) { ++malas; std::printf("  FALLA: " __VA_ARGS__); std::printf("\n"); } } while (0)
+static std::unique_ptr<Motor> nuevo(double sr = 48000) { auto m = std::make_unique<Motor>(); for (int i = 0; i < N_PERILLAS; ++i) m->perilla[i] = PERILLAS[(size_t)i].def; m->prepara(sr); return m; }
+static float afinacion(const std::vector<float>& x, double sr, float hz) { // autocorrelación cerca del periodo esperado
+  const int n = 16384; double mejor = -1; int im = 0; const int a = (int)(sr / hz * .9), b = (int)(sr / hz * 1.12); std::vector<double> c((size_t)b + 2); auto r = [&](int L) { double s = 0, e = 1e-12, f = 1e-12; for (int i = 0; i < n; ++i) { s += (double)x[(size_t)i] * x[(size_t)(i + L)]; e += (double)x[(size_t)i] * x[(size_t)i]; f += (double)x[(size_t)(i + L)] * x[(size_t)(i + L)]; } return s / std::sqrt(e * f); };
+  for (int L = a; L <= b; ++L) { c[(size_t)L] = r(L); if (c[(size_t)L] > mejor) { mejor = c[(size_t)L]; im = L; } } double d = 0; if (im > a && im < b) { const double p = c[(size_t)im - 1], q = c[(size_t)im], s = c[(size_t)im + 1]; d = .5 * (p - s) / (p - 2 * q + s); } return (float)(1200 * std::log2(sr / (im + d) / hz)); }
+int main() {
+  for (double sr : {44100.0, 48000.0, 96000.0}) for (int e = 0; e < N_ESTILOS; ++e) {
+    std::printf("%6.0f %-8s", sr, ESTILOS[(size_t)e].nombre);
+    for (int nota : {38, 50, 62, 74}) { auto m = nuevo(sr); m->estiloA = e; m->perilla[DELAY] = m->perilla[REVERB] = m->perilla[DRIVE] = 0; m->perilla[DESAFINE] = 0; m->perilla[SOSTEN] = .8f; m->notaOn(nota, .8f); std::vector<float> l((size_t)sr), r(l); m->corre(l.data(), r.data(), (int)sr);
+      double s = 0; float p = 0; for (size_t i = (size_t)(sr * .1); i < (size_t)(sr * .6); ++i) { s += l[i] * l[i]; p = std::max(p, std::fabs(l[i])); PIDE(std::isfinite(l[i]), "no finito"); } const double rms = 10 * std::log10(s / (sr * .5) + 1e-12); std::vector<float> c(l.begin() + (long)(sr * .25), l.end()); const float ce = afinacion(c, sr, 440 * std::exp2((nota - 69) / 12.f)); std::printf("  n%d %5.1fdB %+5.1fc", nota, rms, ce); PIDE(rms > -32 && rms < -8, "nivel %s n%d %.1f", ESTILOS[(size_t)e].nombre, nota, rms); if (e != 5) PIDE(std::fabs(ce) < 9, "afinacion %s n%d %.1f", ESTILOS[(size_t)e].nombre, nota, ce); m->notaOff(nota); for (int k = 0; k < 14; ++k) m->corre(l.data(), r.data(), (int)sr); PIDE(m->vivas() == 0, "la nota no se apaga"); }
+    std::printf("\n"); }
+  { auto m = nuevo(); float l[480], r[480]; auto pico = [&](int b) { float p = 0; for (int k = 0; k < b; ++k) { m->corre(l, r, 480); for (float x : l) p = std::max(p, std::fabs(x)); } return p; };
+    PIDE(pico(20) < 1e-4f, "suena sin tocar"); m->gesto[HILOS] = 1; for (int i = 0; i < 5; ++i) m->gesto[HILO1 + i] = 1; pico(10); PIDE(m->vivas() == 5, "no hay 5 hilos"); m->gesto[HILO3] = 0; pico(1); PIDE(m->nivelHilo[2] < m->nivelHilo[1], "doblar un dedo no calla su hilo"); m->gesto[HILOS] = 0; pico(700); PIDE(m->vivas() == 0, "los hilos no se cortan"); 
+    m->gesto[ACORDE] = .4f; PIDE(pico(20) > .02f, "el acorde no suena"); m->gesto[ACORDE] = 0; pico(900); m->gesto[GOLPE_D] = .8f; PIDE(pico(5) > .1f, "el tambor no suena"); m->gesto[GOLPE_D] = 0;
+    m->mapa[D_ALTURA][0] = {FILTRO, -.8f}; m->gesto[D_ALTURA] = 1; pico(20); PIDE(m->mod[FILTRO] < .05f, "el mapa no mueve el filtro"); 
+    m->modoMidi = 1; m->notaOn(60, 1); m->notaOn(67, 1); PIDE(m->notaHilo(0) == 60 && m->notaHilo(1) == 67 && m->notaHilo(2) == 72, "MIDI no afina los hilos"); }
+  { // cosas al azar durante un rato: nada explota
+    auto m = nuevo(); Azar z; std::vector<float> l(512), r(512); float p = 0; for (int k = 0; k < 6000; ++k) { for (auto& x : m->perilla) if (z() > .97f) x = .5f + .5f * z(); for (auto& x : m->gesto) if (z() > .9f) x = .5f + .5f * z(); if (z() > .8f) m->estiloA = (int)(2.99f * (z() + 1)); if (z() > .8f) m->estiloB = (int)(2.99f * (z() + 1)); const int n = 36 + (int)(24 * (z() + 1)); if (z() > 0) m->notaOn(n, .5f); else m->notaOff(n); m->corre(l.data(), r.data(), 1 + (int)(255 * (z() + 1))); for (float x : l) { if (!std::isfinite(x)) { PIDE(false, "explota"); k = 9999; break; } p = std::max(p, std::fabs(x)); } } PIDE(p <= .981f, "pasa el limite %.3f", p); std::printf("azar: pico %.3f\n", p); }
+  std::printf("uso de un nucleo con 13 voces:\n"); for (int e = 0; e < N_ESTILOS; ++e) for (int dos = 0; dos < 2; ++dos) { auto m = nuevo(); m->estiloA = e; m->estiloB = 1; m->perilla[MEZCLA] = dos ? .5f : 0.f; m->gesto[HILOS] = 1; for (int i = 0; i < 5; ++i) m->gesto[HILO1 + i] = 1; for (int i = 0; i < 8; ++i) m->notaOn(48 + 3 * i, .8f); std::vector<float> l(256), r(256); auto t = std::chrono::steady_clock::now(); for (int k = 0; k < 1875; ++k) m->corre(l.data(), r.data(), 256); const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); std::printf("  %-8s %s %.1f%%\n", ESTILOS[(size_t)e].nombre, dos ? "+CHELO" : "solo  ", s * 10); }
+  std::printf(malas ? "FALLARON %d\n" : "TODO BIEN\n", malas); return malas != 0; }
