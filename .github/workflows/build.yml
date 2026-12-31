@@ -72,6 +72,7 @@ jobs:
   # Instala el paquete en una Mac con Apple Silicon y graficos, como lo haria una persona
   probar-mac:
     needs: build
+    if: ${{ !cancelled() }}
     runs-on: macos-15
     steps:
       - uses: actions/download-artifact@v4

@@ -1,0 +1,33 @@
+name: Probar paquete
+on:
+  push: { paths: ['.github/workflows/probar.yml'] }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probar-mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Hiperhilo-Mac, run-id: '52917328589', github-token: '${{ github.token }}' }
+      - name: Instalar
+        run: |
+          sudo installer -pkg Hiperhilo-Instalador-Mac.pkg -target /
+          uname -m; ls -la *.pkg; shasum -a 256 *.pkg
+          for a in /Library/Audio/Plug-Ins/VST3/Hiperhilo.vst3 "/Applications/Hiperhilo Ojo.app"; do echo "$a: macOS minimo $(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$a/Contents/Info.plist")"; done
+      - name: Plugin en Apple Silicon
+        run: |
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Hipr NWav | tail -4
+          curl -sSLo pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip && unzip -oq pv.zip -d pv
+          pv/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --validate /Library/Audio/Plug-Ins/VST3/Hiperhilo.vst3 | tail -2
+      - name: Video de prueba con una mano
+        run: |
+          which ffmpeg || brew install -q ffmpeg
+          npm pack fingerpose@0.1.0 >/dev/null && tar xzf fingerpose-0.1.0.tgz
+          ffmpeg -v error -y -stream_loop 9 -i package/assets/fingers-lq.gif -vf fps=30,scale=640:480 -pix_fmt yuvj420p -c:v mjpeg -q:v 3 -t 40 mano.mjpeg
+      - name: El Ojo lee la mano
+        run: |
+          OJO_PRUEBA=1 "/Applications/Hiperhilo Ojo.app/Contents/MacOS/Hiperhilo Ojo" --desde-plugin --use-fake-device-for-media-stream --use-file-for-fake-video-capture="$PWD/mano.mjpeg" > ojo.log 2>&1 || true
+          grep -E 'detector|^fps|cambio|fallo|^error' ojo.log | head -50 || tail -40 ojo.log
+          grep -qE '^fps .*manos [12]' ojo.log
