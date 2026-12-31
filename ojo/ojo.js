@@ -41,6 +41,7 @@ function procesa(res, asp, t) {
 }
 
 /* ---- Camara: se lee cuadro por cuadro, aunque la ventana este tapada o minimizada ---- */
+let crea, modo = '', fallas = 0, cambiando = false;
 let flujo = null, turno = 0, detector, cuadros = 0, ultimoMs = 0; const cv = $('c'), cx = cv.getContext('2d');
 const HUESOS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function pinta(img, w, h) {
@@ -48,12 +49,18 @@ function pinta(img, w, h) {
   cx.save(); cx.translate(W, 0); cx.scale(-1, 1); cx.drawImage(img, ox, oy, a, b); cx.lineWidth = 4; cx.lineCap = 'round';
   for (const { k, p } of dibujo) { cx.strokeStyle = k ? '#3d8bff' : '#ff4a1c'; cx.beginPath(); for (const [i, j] of HUESOS) { cx.moveTo(ox + p[i].x * a, oy + p[i].y * b); cx.lineTo(ox + p[j].x * a, oy + p[j].y * b); } cx.stroke(); } cx.restore();
 }
+// Si la tarjeta de video falla seguido, se pasa al procesador; si tampoco, se avisa
+async function rescate() {
+  if (++fallas < 8 || cambiando) return; cambiando = true;
+  if (modo === 'GPU') { console.log('cambio a CPU'); try { const d = await crea('CPU'); detector = d; modo = 'CPU'; fallas = 0; } catch (e) { console.log('CPU', e.message); modo = 'nada'; } } else modo = 'nada';
+  if (modo === 'nada') di('Esta computadora no me deja usar sus gráficos. Reiníciala y vuelve a prender el Ojo.'); cambiando = false;
+}
 async function abre(id) {
   const yo = ++turno; flujo?.getTracks().forEach(t => t.stop());
   const video = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }; if (id) video.deviceId = { exact: id };
   flujo = await navigator.mediaDevices.getUserMedia({ video }); const pista = flujo.getVideoTracks()[0]; pista.onended = () => { if (yo === turno) di('Se desconectó la cámara. Conéctala o elige otra.'); };
   await lista(pista.getSettings().deviceId); const lector = new MediaStreamTrackProcessor({ track: pista, maxBufferSize: 1 }).readable.getReader();
-  (async () => { let n = 0; while (yo === turno) { const { value: f, done } = await lector.read(); if (done || !f) break; try { const w = f.displayWidth, h = f.displayHeight, ms = Math.max(ultimoMs + 1, performance.now()); ultimoMs = ms; const im = await createImageBitmap(f); procesa(detector.detectForVideo(im, ms), w / h, ms / 1000); ++cuadros; if (++n % 2 === 0 && document.visibilityState === 'visible') pinta(im, w, h); im.close(); } catch (e) { console.log('error', e.message); } finally { f.close(); } } lector.cancel().catch(() => {}); })();
+  (async () => { let n = 0; while (yo === turno) { const { value: f, done } = await lector.read(); if (done || !f) break; try { const w = f.displayWidth, h = f.displayHeight, ms = Math.max(ultimoMs + 1, performance.now()); ultimoMs = ms; const im = await createImageBitmap(f); procesa(detector.detectForVideo(im, ms), w / h, ms / 1000); ++cuadros; fallas = 0; if (++n % 2 === 0 && document.visibilityState === 'visible') pinta(im, w, h); im.close(); } catch (e) { console.log('error', e.message); rescate(); } finally { f.close(); } } lector.cancel().catch(() => {}); })();
 }
 async function lista(actual) { const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); $('camara').replaceChildren(...l.map((d, i) => new Option(d.label || `Cámara ${i + 1}`, d.deviceId, false, d.deviceId === actual))); return l; }
 function falla(e) { const p = e.name === 'NotAllowedError'; $('ajustes').hidden = !p; di(p ? 'Falta el permiso de cámara. Actívalo, cierra esta ventana y vuelve a prender el Ojo.' : e.name === 'NotFoundError' ? 'No encontré ninguna cámara conectada.' : e.name === 'NotReadableError' ? 'Otra app está usando la cámara. Ciérrala o elige otra.' : 'No pude abrir la cámara: ' + e.message); }
@@ -64,8 +71,8 @@ let t0 = performance.now(); setInterval(() => { const a = performance.now(); fps
 (async () => {
   try {
     di('Cargando el detector...'); const w = await FilesetResolver.forVisionTasks('./node_modules/@mediapipe/tasks-vision/wasm');
-    const crea = delegate => HandLandmarker.createFromOptions(w, { baseOptions: { modelAssetPath: './hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 4, minHandDetectionConfidence: .6, minHandPresenceConfidence: .6, minTrackingConfidence: .6 });
-    try { detector = await crea('GPU'); } catch { detector = await crea('CPU'); } console.log('detector listo');
+    crea = delegate => HandLandmarker.createFromOptions(w, { baseOptions: { modelAssetPath: './hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 4, minHandDetectionConfidence: .6, minHandPresenceConfidence: .6, minTrackingConfidence: .6 });
+    try { detector = await crea('GPU'); modo = 'GPU'; } catch { detector = await crea('CPU'); modo = 'CPU'; } console.log('detector listo', modo);
     if (location.search === '?sinpermiso') throw new DOMException('', 'NotAllowedError');
     await abre(); const q = trae('camara'), l = await lista(flujo.getVideoTracks()[0].getSettings().deviceId), d = l.find(x => x.label && x.label === q); if (d && d.deviceId !== flujo.getVideoTracks()[0].getSettings().deviceId) await abre(d.deviceId).catch(() => abre());
   } catch (e) { console.log('fallo', e.name, e.message); falla(e); }

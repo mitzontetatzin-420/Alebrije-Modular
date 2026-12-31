@@ -17,7 +17,7 @@ function escucha() {
   s.on('error', () => s.close());
   s.bind(LATIDO, CASA);
   // Si ningun Hiperhilo lo pide durante 12 segundos, se cierra solo
-  setInterval(() => { if ((visto || dePlugin) && Date.now() - ultimoLatido > 12000) app.quit(); }, 1000);
+  setInterval(() => { if ((visto || dePlugin) && Date.now() - ultimoLatido > (probando ? 45000 : 12000)) app.quit(); }, 1000);
 }
 app.on('second-instance', () => { if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.show(); } });
 app.on('window-all-closed', () => app.quit());
