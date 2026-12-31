@@ -21,11 +21,12 @@ juce::Path silueta(const std::array<juce::Point<float>, 21>& q, float T, float e
   const P an = q[17] - q[5]; std::array<P, 8> c{q[1], q[5], q[9], q[13], q[17], q[17] + (q[0] - q[17]) * .62f + an * .16f, q[0] + an * .3f, q[0] - an * .3f}; P ce; for (auto& x : c) ce += x; ce = ce / 8.f; const float z = std::min(1.f, .12f + .9f * e); std::vector<P> v; for (auto& x : c) v.push_back(ce + (x - ce) * z); poli(v); const float r = .115f * u; bola(v[0], r); for (size_t k = 0; k < 8; ++k) tramo(v[k], r, v[(k + 1) % 8], r);
   static constexpr int M[5] = {1, 5, 9, 13, 17}; for (size_t k = 0; k < 5; ++k) tramo(v[k], r, q[(size_t)M[k]], (k ? .125f : .17f) * u); return s; }
 juce::String nota(int n) { static const char* N[12] = {"DO", "DO#", "RE", "RE#", "MI", "FA", "FA#", "SOL", "SOL#", "LA", "LA#", "SI"}; return juce::String(N[((n % 12) + 12) % 12]) + juce::String(n / 12 - 1); }
-// Mano de dibujo: 21 puntos a partir de cuanto se estira cada dedo. Muneca en 0,0; mide cerca de 0.4 de alto
+// Mano de dibujo (la V de la paz se abre para que se lea): 21 puntos a partir de cuanto se estira cada dedo. Muneca en 0,0; mide cerca de 0.4 de alto
 using Puntos = std::array<juce::Point<float>, 21>;
 Puntos dibujo(const float* d, bool izq, bool pinza = false) {
   static constexpr float ax[4] = {.075f, .02f, -.032f, -.08f}, ay[4] = {-.19f, -.2f, -.19f, -.165f}, la[4] = {.058f, .064f, .058f, .044f}, ab[4] = {.012f, .002f, -.007f, -.016f}, cy[4] = {0, -.035f, .01f, .04f}, px[4] = {.055f, .115f, .17f, .22f}, py[4] = {-.045f, -.1f, -.14f, -.165f}, qx[4] = {.055f, .075f, .05f, .012f}, qy[4] = {-.045f, -.095f, -.12f, -.125f};
   Puntos q; q[0] = {0, 0}; for (size_t j = 0; j < 4; ++j) q[j + 1] = {qx[j] + (px[j] - qx[j]) * d[0], qy[j] + (py[j] - qy[j]) * d[0]}; for (size_t i = 0; i < 4; ++i) for (size_t j = 0; j < 4; ++j) { const float f = (float)j, e = d[i + 1]; q[5 + i * 4 + j] = {ax[i] + ab[i] * f * e, ay[i] + cy[j] * (1 - e) - la[i] * f * (1 - .06f * f) * e}; }
+  if (d[1] > .6f && d[2] > .6f && d[3] < .4f) for (size_t j = 1; j < 4; ++j) { q[5 + j].x += .017f * (float)j; q[9 + j].x -= .012f * (float)j; }
   if (pinza) { const juce::Point<float> t[3] = {{.105f, -.095f}, {.135f, -.135f}, {.15f, -.18f}}, n[3] = {{.12f, -.25f}, {.155f, -.235f}, {.158f, -.19f}}; for (size_t j = 0; j < 3; ++j) { q[2 + j] = t[j]; q[6 + j] = n[j]; } }
   if (!izq) for (auto& p : q) p.x = -p.x; return q; }
 void icono(juce::Graphics& g, Puntos q, Lienzo::R r, Colour c, float esc = 1, float giro = 0) { const float k = r.getHeight() / .44f * esc; const auto t = juce::AffineTransform::rotation(giro, 0, -.17f).scaled(k).translated(r.getCentreX(), r.getCentreY() + .19f * k); for (auto& p : q) p.applyTransform(t); g.setColour(c); g.fillPath(silueta(q, .2f * k, 1.f)); }
