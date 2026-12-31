@@ -18,7 +18,7 @@ function dedos(w) {
 function forma(p, w, asp) { const m = palma3(w), x = (p[9].x - p[0].x) * asp, y = p[9].y - p[0].y, n = Math.hypot(x, y) || 1; return [...dedos(w), d3(w[4], w[8]) / m * .8, d3(w[8], w[12]) / m, d3(w[12], w[16]) / m, x / n * .5, y / n * .5]; }
 
 /* ---- Cada mano conserva su lado aunque se crucen ---- */
-const rastro = [null, null], lisos = [[], []]; let voltea = trae('voltea') === '1';
+const rastro = [null, null], lisos = [[], []];
 function repartir(l, t) {
   const costo = (h, k) => { const a = rastro[k], mal = h.lado === k ? 0 : 1; return a && t - a.t < .4 ? Math.hypot(h.x - a.x, h.y - a.y) + mal * .05 : .15 + mal * .3; };
   if (l.length === 2 && Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) < .035) l.pop();
@@ -31,7 +31,7 @@ function alisar(k, p, w, t) { const L = lisos[k], s = (i, v, m, b) => (L[i] ??= 
 /* ---- Paquete: marca, proporcion, fps, tiempo y 57 numeros por mano (derecha, izquierda) ---- */
 const paq = new Float32Array(4 + 57 * 2); let fps = 0, dibujo = [];
 function procesa(res, asp, t) {
-  const L = res.landmarks.map((p, i) => { const l = res.handedness?.[i] || res.handednesses?.[i], k = l?.[0]?.categoryName === 'Left' ? 0 : 1; return { p, w: res.worldLandmarks[i], x: p[9].x, y: p[9].y, lado: voltea ? 1 - k : k }; });
+  const L = res.landmarks.map((p, i) => { const l = res.handedness?.[i] || res.handednesses?.[i], k = l?.[0]?.categoryName === 'Right' ? 0 : 1; return { p, w: res.worldLandmarks[i], x: p[9].x, y: p[9].y, lado: k }; });
   // Se queda con las dos manos mas grandes. Una nueva tiene que medir al menos la mitad que la mayor: asi no se cuela el publico
   for (const h of L) h.tam = palma2(h.p, asp); L.sort((a, b) => b.tam - a.tam); const mayor = L[0]?.tam || 0;
   for (let i = L.length - 1; i > 0; --i) { const h = L[i], ya = rastro.some(r => r && t - r.t < .4 && Math.hypot(r.x - h.x, r.y - h.y) < .12); if (i > 1 || h.tam < mayor * (ya ? .3 : .5)) L.splice(i, 1); }
@@ -47,7 +47,7 @@ const HUESOS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10
 function pinta(img, w, h) {
   const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, e = Math.max(W / w, H / h), a = w * e, b = h * e, ox = (W - a) / 2, oy = (H - b) / 2;
   cx.save(); cx.translate(W, 0); cx.scale(-1, 1); cx.drawImage(img, ox, oy, a, b); cx.lineWidth = 4; cx.lineCap = 'round';
-  for (const { k, p } of dibujo) { cx.strokeStyle = k ? '#3d8bff' : '#ff4a1c'; cx.beginPath(); for (const [i, j] of HUESOS) { cx.moveTo(ox + p[i].x * a, oy + p[i].y * b); cx.lineTo(ox + p[j].x * a, oy + p[j].y * b); } cx.stroke(); } cx.restore();
+  for (const { p } of dibujo) { cx.strokeStyle = '#eef4fa'; cx.beginPath(); for (const [i, j] of HUESOS) { cx.moveTo(ox + p[i].x * a, oy + p[i].y * b); cx.lineTo(ox + p[j].x * a, oy + p[j].y * b); } cx.stroke(); } cx.restore();
 }
 // Si la tarjeta de video falla seguido, se pasa al procesador; si tampoco, se avisa
 async function rescate() {
@@ -65,7 +65,7 @@ async function abre(id) {
 async function lista(actual) { const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); $('camara').replaceChildren(...l.map((d, i) => new Option(d.label || `Cámara ${i + 1}`, d.deviceId, false, d.deviceId === actual))); return l; }
 function falla(e) { const p = e.name === 'NotAllowedError'; $('ajustes').hidden = !p; di(p ? 'Falta el permiso de cámara. Actívalo, cierra esta ventana y vuelve a prender el Ojo.' : e.name === 'NotFoundError' ? 'No encontré ninguna cámara conectada.' : e.name === 'NotReadableError' ? 'Otra app está usando la cámara. Ciérrala o elige otra.' : 'No pude abrir la cámara: ' + e.message); }
 $('camara').onchange = async e => { guarda('camara', e.target.selectedOptions[0].text); try { await abre(e.target.value); } catch (x) { falla(x); } };
-$('voltear').classList.toggle('on', voltea); $('voltear').onclick = e => { voltea = !voltea; guarda('voltea', voltea ? '1' : '0'); rastro[0] = rastro[1] = null; e.target.classList.toggle('on', voltea); }; $('ajustes').onclick = () => puente.ajustes();
+$('ajustes').onclick = () => puente.ajustes();
 navigator.mediaDevices.addEventListener('devicechange', () => lista(flujo?.getVideoTracks()[0]?.getSettings().deviceId).catch(() => {}));
 let t0 = performance.now(); setInterval(() => { const a = performance.now(); fps = cuadros * 1000 / (a - t0); cuadros = 0; t0 = a; if (fps > 0) { di(`${Math.round(fps)} lecturas por segundo · ${dibujo.length === 2 ? 'dos manos' : dibujo.length ? 'una mano' : 'sin manos'}${fps < 22 ? ' · pon más luz de frente' : ''}`); console.log('fps', fps.toFixed(1), 'manos', dibujo.length); } }, 1000);
 (async () => {

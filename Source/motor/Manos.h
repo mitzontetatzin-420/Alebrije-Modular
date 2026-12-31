@@ -50,7 +50,7 @@ private:
   void ensenando(const Paquete& p, float dt) {
     if (ensI < 0) return; ensT += dt; if (ensT > 3 && p.m[ensMano].hay) { for (int i = 0; i < N_FORMA; ++i) suma[i] += p.m[ensMano].forma[i]; if (++nEns >= 12) { auto& q = poses[ensI]; q.hay = true; q.deFabrica = false; ultima = ensI; q.mano = ensMano; for (int i = 0; i < N_FORMA; ++i) q.vec[i] = suma[i] / (float)nEns; ensI = -1; aviso = 4; return; } } if (ensT > 7) { ensI = -1; aviso = 5; }
   }
-  void suelta() { v.hilos = false; cerca = 0; vivo[HILOS] = 0; for (int i = 0; i < 5; ++i) { vivo[HILO1 + i] = 0; v.abierto[i] = false; } vivo[ENERGIA] = 0; }
+  void suelta() { v.hilos = false; cerca = 0; vivo[HILOS] = 0; for (int i = 0; i < 5; ++i) { vivo[HILO1 + i] = 0; v.abierto[i] = false; } vivo[ENERGIA] = vivo[TENSION] = 0; v.tension = v.energia = 0; }
   void hilos(const Paquete& p, float dt) {
     const bool usa = usaHilos; for (int i = HILOS; i <= HILO5; ++i) vale[i] = usa; const auto &D = p.m[0], &I = p.m[1]; if (!usa) { if (v.hilos) suelta(); return; }
     if (!D.hay || !I.hay) { cerca = 0; if (casi > 0) casi += dt; if (v.hilos && (sinMano += dt) > .8f) suelta(); return; } sinMano = 0;

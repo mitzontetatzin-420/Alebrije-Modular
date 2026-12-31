@@ -17,7 +17,7 @@ static juce::AudioProcessorValueTreeState::ParameterLayout diseno() {
 }
 IcpProcessor::IcpProcessor() : AudioProcessor(BusesProperties().withOutput("Principal", juce::AudioChannelSet::stereo(), true)), Thread("Hiperhilo Ojo"), ap(*this, nullptr, "HIPERHILO", diseno()) {
   for (int i = 0; i < N_PERILLAS; ++i) pp[i] = ap.getRawParameterValue(PERILLAS[(size_t)i].id); for (int i = 0; i < N_GESTOS; ++i) { const auto id = juce::String("g_") + GESTOS[(size_t)i].id; pg[i] = ap.getRawParameterValue(id); gp[i] = ap.getParameter(id); } for (int i = 0; i < 14; ++i) px[i] = ap.getRawParameterValue(IDX[i]); gestosDeFabrica(); if (auto x = juce::parseXML(carpeta().getChildFile("gestos.xml"))) ponGestos(juce::ValueTree::fromXml(*x), false);
-  carga(fabrica()[0].nombre); if (auto x = juce::parseXML(carpeta().getChildFile("calibracion.xml"))) for (int k = 0; k < 2; ++k) if (auto* e = x->getChildByName(k ? "izq" : "der")) { Calib c{(float)e->getDoubleAttribute("ab", 1.8), (float)e->getDoubleAttribute("ce", 1), (float)e->getDoubleAttribute("base", .2)}; if (c.ab - c.ce > .2f && c.base > .02f) manos.ponCalibracion(k, c); }
+  carga(fabrica()[0].nombre); if (auto x = juce::parseXML(carpeta().getChildFile("calibracion.xml"))) { invertidas = x->getIntAttribute("invertidas") != 0; for (int k = 0; k < 2; ++k) if (auto* e = x->getChildByName(k ? "izq" : "der")) { Calib c{(float)e->getDoubleAttribute("ab", 1.8), (float)e->getDoubleAttribute("ce", 1), (float)e->getDoubleAttribute("base", .2)}; if (c.ab - c.ce > .2f && c.base > .02f) manos.ponCalibracion(k, c); } }
   startTimerHz(60);
 }
 IcpProcessor::~IcpProcessor() { stopTimer(); stopThread(2000); }
@@ -55,8 +55,9 @@ void IcpProcessor::run() {
   juce::DatagramSocket s; int p = 9101; while (p < 9109 && !s.bindToPort(p, "127.0.0.1")) ++p; lleno = p == 9109; if (lleno) { while (!threadShouldExit()) wait(200); return; } float f[256];
   while (!threadShouldExit()) { if (s.waitUntilReady(true, 200) != 1) { if (!ojoVivo()) manos.perdido(); continue; } const int n = s.read(f, sizeof f, false); if (n > 0 && n % 4 == 0) recibe(f, n / 4); }
 }
-void IcpProcessor::recibe(const float* f, int n) { Paquete p; if (!Paquete::lee(f, n, p)) return; ultimo = juce::Time::getMillisecondCounter(); manos.paso(p); }
-void IcpProcessor::guardaCalibracion() { juce::XmlElement x("CALIBRACION"); for (int k = 0; k < 2; ++k) { const auto c = manos.calibracion(k); auto* e = x.createNewChildElement(k ? "izq" : "der"); e->setAttribute("ab", c.ab); e->setAttribute("ce", c.ce); e->setAttribute("base", c.base); } carpeta().createDirectory(); x.writeTo(carpeta().getChildFile("calibracion.xml")); }
+void IcpProcessor::recibe(const float* f, int n) { Paquete p; if (!Paquete::lee(f, n, p)) return; if (invertidas) std::swap(p.m[0], p.m[1]); ultimo = juce::Time::getMillisecondCounter(); manos.paso(p); }
+void IcpProcessor::guardaCalibracion() { juce::XmlElement x("CALIBRACION"); x.setAttribute("invertidas", invertidas ? 1 : 0); for (int k = 0; k < 2; ++k) { const auto c = manos.calibracion(k); auto* e = x.createNewChildElement(k ? "izq" : "der"); e->setAttribute("ab", c.ab); e->setAttribute("ce", c.ce); e->setAttribute("base", c.base); } carpeta().createDirectory(); x.writeTo(carpeta().getChildFile("calibracion.xml")); }
+void IcpProcessor::invierte(bool b) { if (b == invertidas) return; invertidas = b; const auto d = manos.calibracion(0), i = manos.calibracion(1); manos.ponCalibracion(0, i); manos.ponCalibracion(1, d); guardaCalibracion(); ++version; }   // es de la camara de esta compu, no del proyecto
 void IcpProcessor::timerCallback() {
   manos.usaHilos = px[X_HIL]->load() > .5f; manos.usaDedos = px[X_DED]->load() > .5f; manos.usaGolpe = px[X_GOL]->load() > .5f; const auto t = juce::Time::getMillisecondCounter(); const bool viv = pedido && ojoVivo();
   if (pedido) { if (!isThreadRunning()) startThread(juce::Thread::Priority::high); if (t - latido > 1000) { latido = t; juce::DatagramSocket s; const char v[] = "hiperhilo"; s.write("127.0.0.1", 9100, v, (int)sizeof v - 1); } if (lleno) aviso = "Hay demasiados Hiperhilo abiertos con el Ojo."; else if (viv) aviso = {}; else if (t - lanzado > 15000) lanza(); }
