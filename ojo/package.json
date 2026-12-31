@@ -1,7 +1,7 @@
 {
   "name": "hiperhilo-ojo",
   "productName": "Hiperhilo Ojo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lee tus manos con la camara y se las manda a Hiperhilo",
   "author": "Natural Waves",
   "private": true,

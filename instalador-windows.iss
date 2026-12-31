@@ -1,7 +1,7 @@
 [Setup]
 AppId={{6C0B7B1E-6C1F-4C52-9B7A-1C9A7E1D9101}
 AppName=Hiperhilo
-AppVersion=0.1.0
+AppVersion=0.2.0
 AppPublisher=Natural Waves
 DefaultDirName={autopf}\Hiperhilo Ojo
 DisableDirPage=yes

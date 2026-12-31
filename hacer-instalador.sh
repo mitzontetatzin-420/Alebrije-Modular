@@ -1,7 +1,7 @@
 #!/bin/bash
 # Crea Hiperhilo-Instalador-Mac.pkg con el VST3, el AU, el programa suelto y el Ojo
 set -e
-cd "$(dirname "$0")"; A=build/Hiperhilo_artefacts/Release; V=0.1.0
+cd "$(dirname "$0")"; A=build/Hiperhilo_artefacts/Release; V=0.2.0
 rm -rf pkg && mkdir -p pkg/raiz/Library/Audio/Plug-Ins/{VST3,Components} pkg/raiz/Applications pkg/scripts
 cp -R "$A/VST3/Hiperhilo.vst3" pkg/raiz/Library/Audio/Plug-Ins/VST3/
 cp -R "$A/AU/Hiperhilo.component" pkg/raiz/Library/Audio/Plug-Ins/Components/

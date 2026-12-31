@@ -47,8 +47,8 @@ private:
   void ponCapas(Voz& v) { v.a.pide = estiloA; v.b.pide = estiloB; }
   void afina() { int k = 0; int t[5]; for (int i = 0; i < 128 && k < 5; ++i) if (sost[i]) t[k++] = i; if (k) { nAf = k; std::copy(t, t + k, af); } }   // al soltar, los hilos guardan la última afinación
   void bloque() {
-    const float k = 1 - std::exp(-(float)BLOQUE / (sr * .008f)); for (int i = 0; i < N_GESTOS; ++i) gs[i] += k * (gesto[i] - gs[i]);
-    float obj[N_PERILLAS]; for (int i = 0; i < N_PERILLAS; ++i) obj[i] = perilla[i]; for (int s = 0; s < N_FUENTES; ++s) for (auto& r : mapa[(size_t)s]) if (r.destino >= 0) obj[r.destino] += r.cant * gs[s]; for (int i = 0; i < N_PERILLAS; ++i) mod[i] += k * (lim(obj[i]) - mod[i]);
+    const float k = 1 - std::exp(-(float)BLOQUE / (sr * .008f)); const float kt = 1 - std::exp(-(float)BLOQUE / (sr * .04f)); for (int i = 0; i < N_GESTOS; ++i) gs[i] += (i == TENSION ? kt : k) * (gesto[i] - gs[i]);
+    float obj[N_PERILLAS]; for (int i = 0; i < N_PERILLAS; ++i) obj[i] = perilla[i]; for (int s = 0; s < N_FUENTES; ++s) for (auto& r : mapa[(size_t)s]) if (r.destino >= 0 && r.destino < N_PERILLAS) obj[r.destino] += r.cant * gs[s]; for (int i = 0; i < N_PERILLAS; ++i) mod[i] += k * (lim(obj[i]) - mod[i]);
     const bool hil = gesto[HILOS] > .5f; const int ac = (int)std::lround(gesto[ACORDE] * 5); const bool cambia = ac != acorde; acorde = ac;
     for (int d = 0; d < 2; ++d) { const float v = gesto[GOLPE_D + d]; if (v > .05f && !pega[d]) tb[d].pega(.35f + .65f * v); pega[d] = v > .05f; }
     float mezcla[2] = {std::cos(mod[MEZCLA] * 1.5707963f), std::sin(mod[MEZCLA] * 1.5707963f)}; const float at = 1 - std::exp(-(float)BLOQUE / (sr * (.0015f + .9f * mod[ATAQUE] * mod[ATAQUE]))), re = 1 - std::exp(-(float)BLOQUE / (sr * (.012f + 1.2f * mod[RELAJA] * mod[RELAJA])));
